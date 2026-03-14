@@ -21,7 +21,7 @@
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     @if(Auth::check() && Auth::user()->usertype == 'admin')
                         <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('Dashboard') }}
+                            {{ __('Admin Dashboard') }}
                         </x-nav-link>
                         <x-nav-link :href="route('admin.addcategory')" :active="request()->routeIs('admin.dashboard')">
                             {{ __('Add Category') }}
@@ -31,6 +31,9 @@
                         </x-nav-link>
                         <x-nav-link :href="route('admin.allbooks')" :active="request()->routeIs('admin.dashboard')">
                             {{ __('All Books') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('admin.pending.books')" :active="request()->routeIs('admin.dashboard')">
+                            {{ __('Pending Books') }}
                         </x-nav-link>
                     @else
                         <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">

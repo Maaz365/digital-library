@@ -54,7 +54,7 @@ class HomeController extends Controller
     public function showDataInHome()
     {
         $categories = Category::all();
-        $books = Book::all();
+        $books = Book::where('status','approved')->latest()->get();
         return view('home', compact('categories', 'books',));
     }
 

@@ -59,18 +59,26 @@ class AdminController extends Controller
 
     $validated['user_id'] = Auth::User()->id;
 
-    if ($request->hasFile('cover_image')) {
-      $file = $request->file('cover_image');
-      $filename = time() . '_' . $file->getClientOriginalName();
-      $file->move(public_path('books/covers'), $filename);
-      $validated['cover_image'] = 'books/covers/' . $filename;
-    }
+    // if ($request->hasFile('cover_image')) {
+    //   $file = $request->file('cover_image');
+    //   $filename = time() . '_' . $file->getClientOriginalName();
+    //   $file->move(public_path('books/covers'), $filename);
+    //   $validated['cover_image'] = 'books/covers/' . $filename;
+    // }
+    // if ($request->hasFile('pdf_file')) {
+    //   $file = $request->file('pdf_file');
+    //   $filename = time() . '_' . $file->getClientOriginalName();
+    //   $file->move(public_path('books/pdfs'), $filename);
+    //   $validated['pdf_file'] = 'books/pdfs/' . $filename;
+    // }
 
+    if ($request->hasFile('cover_image')) {
+      $path = $request->file('cover_image')->store('books/covers', 'public');
+      $validated['cover_image'] = $path;
+    }
     if ($request->hasFile('pdf_file')) {
-      $file = $request->file('pdf_file');
-      $filename = time() . '_' . $file->getClientOriginalName();
-      $file->move(public_path('books/pdfs'), $filename);
-      $validated['pdf_file'] = 'books/pdfs/' . $filename;
+      $path = $request->file('pdf_file')->store('books/pdfs', 'public');
+      $validated['pdf_file'] = $path;
     }
 
     Book::create($validated);
@@ -129,5 +137,29 @@ class AdminController extends Controller
       'months',
       'booksPerMonth'
     ));
+  }
+
+  public function pendingBooks()
+  {
+    $books = Book::where('status', 'pending')->get();
+    return view('admin.pending_books', compact('books'));
+  }
+
+  public function approveBook($id)
+  {
+    $book = Book::find($id);
+    $book->status = 'approved';
+    $book->save();
+
+    return back()->with('success', 'Book Approved Successfully');
+  }
+
+  public function rejectBook($id)
+  {
+    $book = Book::find($id);
+    $book->status = 'rejected';
+    $book->save();
+
+    return back()->with('success', 'Book Rejected');
   }
 }

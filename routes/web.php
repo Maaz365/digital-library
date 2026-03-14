@@ -28,7 +28,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/my-favorites', [FavoriteController::class, 'myFavorites'])->name('my.favorites');
     Route::get('/favorite/{id}', [FavoriteController::class, 'toggleFavorite'])->name('favorite.book');
-    
+
     Route::get('/download/{id}', [DownloadController::class, 'downloadBook'])
         ->name('books.download');
     Route::get('/my-downloads', [DownloadController::class, 'myDownloads'])->name('my.downloads');
@@ -48,7 +48,7 @@ Route::get('/category/{id}', [HomeController::class, 'showCategory'])->name('cat
 Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('admin.dashboard');
     Route::get('/dashboard', [AdminController::class, 'adminDashboard'])
-    ->name('admin.dashboard');
+        ->name('admin.dashboard');
 
     Route::get('/dashboard/addcategory', [AdminController::class, 'addcategory'])->name('admin.addcategory');
     Route::post('/dashboard/addcategory', [AdminController::class, 'createcategory'])->name('admin.createcategory');
@@ -58,8 +58,13 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('/dashboard/deletebook/{id}', [AdminController::class, 'destroyBook'])->name('admin.destroybook');
 
     Route::get('/allbooks', [AdminController::class, 'allBooks'])
-    ->name('admin.allbooks');
+        ->name('admin.allbooks');
 
+    Route::get('/pending-books', [AdminController::class, 'pendingBooks'])->name('admin.pending.books');
+
+    Route::get('/approve-book/{id}', [AdminController::class, 'approveBook'])->name('admin.approve.book');
+
+    Route::get('/reject-book/{id}', [AdminController::class, 'rejectBook'])->name('admin.reject.book');
 });
 
 

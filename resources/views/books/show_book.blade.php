@@ -19,7 +19,7 @@
 
         {{-- Left Side - Image --}}
         <div class="col-md-5 text-center">
-          <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->title }}" class="img-fluid rounded"
+          <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->cover_image }}" class="img-fluid rounded"
             style="max-height: 400px; object-fit: cover;">
         </div>
 

@@ -86,7 +86,7 @@
       @forelse ($books as $book)
         <div class="post-card">
           <div class="post-image">
-            <img src="{{ $book->cover_image ? asset('storage/' . $book->cover_image) : asset('img/default-book.png') }}">
+            <img src="{{ $book->cover_image ? asset('storage/' . $book->cover_image) : 'public/img/default-book.png' }}">
           </div>
 
           <div class="post-content" style="">

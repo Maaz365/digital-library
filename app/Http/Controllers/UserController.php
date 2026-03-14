@@ -62,6 +62,7 @@ class UserController extends Controller
             'published_at' => 'nullable|date',
             'isbn' => 'nullable|string|max:30|unique:books,isbn',
             'edition' => 'nullable|string|max:30',
+            'status' => 'nullable|string|max:20',
         ], [
             'isbn.unique' => 'This book already exists in the library (duplicate ISBN).'
         ]);
@@ -87,17 +88,6 @@ class UserController extends Controller
         // Store PDF in storage/app/public
         if ($request->hasFile('pdf_file')) {
             $validated['pdf_file'] = $request->file('pdf_file')->store('books/pdfs', 'public');
-        }
-
-        // Prevent duplicate title + author
-        $existingBook = Book::where('title', $request->title)
-            ->where('author', $request->author)
-            ->first();
-
-        if ($existingBook) {
-            return back()->withErrors([
-                'title' => 'This book already exists in the library.'
-            ]);
         }
 
         Book::create($validated);
