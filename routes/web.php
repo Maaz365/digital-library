@@ -52,6 +52,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
     Route::get('/dashboard/addcategory', [AdminController::class, 'addcategory'])->name('admin.addcategory');
     Route::post('/dashboard/addcategory', [AdminController::class, 'createcategory'])->name('admin.createcategory');
+    Route::get('/allcategories', [AdminController::class, 'allCategories'])
+        ->name('admin.allcategories');
 
     Route::get('/dashboard/addbook', [AdminController::class, 'addBook'])->name('admin.addbook');
     Route::post('/dashboard/addbook', [AdminController::class, 'createBook'])->name('admin.createbook');

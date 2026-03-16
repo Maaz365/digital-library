@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Download;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -111,11 +112,17 @@ class AdminController extends Controller
     return view('admin.allbooks', compact('book'));
   }
 
+  public function allCategories() {
+    $category = Category::all();
+    return view('admin.allcategories', compact('category'));
+  }
+
   public function adminDashboard()
   {
     $totalBooks = Book::count();
-    $myBooks = Book::where('user_id', auth()->id())->count();
+    $totalDownloads = Download::count();
     $totalCategories = Category::count();
+    $pendingBooks = Book::where('status', 'pending')->count();
     $recentMyBooks = Book::where('user_id', auth()->id())->latest()->take(6)->get();
 
     // For chart
@@ -129,10 +136,11 @@ class AdminController extends Controller
     // Fill missing months with 0
     $booksPerMonth = array_map(fn($m) => $booksPerMonth[$m] ?? 0, range(1, 12));
 
-    return view('dashboard', compact(
+    return view('admin.dashboard', compact(
       'totalBooks',
-      'myBooks',
+      'totalDownloads',
       'totalCategories',
+      'pendingBooks',
       'recentMyBooks',
       'months',
       'booksPerMonth'

@@ -149,3 +149,43 @@
     display: inline-flex;
     align-items: center;
 }
+
+/* sidebar */
+.nav-link{
+  border-radius:8px;
+}
+.nav-link:hover{
+    background:#94a3b8;
+    color:white;
+}
+.sidebar{
+    width:250px;
+    transition: all 0.3s;
+}
+.sidebar.closed{
+    margin-left:-250px;
+}
+
+.sidebar{
+    transition: all 0.3s;
+}
+
+.sidebar.collapsed{
+    width:80px !important;
+}
+
+.sidebar.collapsed .menu-text{
+    display:none;
+}
+
+.sidebar.collapsed h4{
+    display:none;
+}
+
+.sidebar.collapsed .nav-link{
+    text-align:center;
+}
+
+.sidebar.collapsed .nav-link i{
+    margin-right:0 !important;
+}

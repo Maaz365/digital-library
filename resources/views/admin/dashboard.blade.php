@@ -7,7 +7,6 @@
   </x-slot>
 
   <div class="container py-4">
-
     <!-- Welcome Section -->
     <div class="mb-4">
       <h3 class="fw-bold">
@@ -21,10 +20,11 @@
     <!-- Notifications -->
     <div class="alert alert-info d-flex align-items-center" role="alert">
       <i class="fas fa-info-circle me-2"></i>
-      You have {{ $newBooksCount ?? 0 }} new books in your favorite categories!
+      You have {{ $pendingBooks }} books waiting for approval.
     </div>
 
-    <!-- Stats Cards -->
+    <!-- STATS CARDS -->
+    {{-- total books --}}
     <div class="row g-4 mb-4">
       <div class="col-md-3">
         <div class="card shadow-sm h-100">
@@ -40,20 +40,22 @@
         </div>
       </div>
 
+      {{-- Total downloads --}}
       <div class="col-md-3">
         <div class="card shadow-sm h-100">
           <div class="card-body d-flex justify-content-between align-items-center">
             <div>
-              <p class="text-muted mb-1">My Uploaded Books</p>
-              <h3 class="fw-bold">{{ $myBooks }}</h3>
+              <p class="text-muted mb-1">Total Downloads</p>
+              <h3 class="fw-bold">{{ $totalDownloads }}</h3>
             </div>
-            <div class="text-success fs-2">
-              <i class="fas fa-upload"></i>
+            <div class="text-info fs-2">
+              <i class="fas fa-download"></i>
             </div>
           </div>
         </div>
       </div>
 
+      {{-- total categories --}}
       <div class="col-md-3">
         <div class="card shadow-sm h-100">
           <div class="card-body d-flex justify-content-between align-items-center">
@@ -63,6 +65,21 @@
             </div>
             <div class="text-warning fs-2">
               <i class="fas fa-list"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {{-- pending books --}}
+      <div class="col-md-3">
+        <div class="card shadow-sm h-100">
+          <div class="card-body d-flex justify-content-between align-items-center">
+            <div>
+              <p class="text-muted mb-1">Pending Books</p>
+              <h3 class="fw-bold">{{ $pendingBooks }}</h3>
+            </div>
+            <div class="text-danger fs-2">
+              <i class="fas fa-clock"></i>
             </div>
           </div>
         </div>
@@ -134,7 +151,7 @@
                 <td>{{ $book->category->name ?? 'Uncategorized' }}</td>
                 <td>{{ $book->created_at->format('d M Y') }}</td>
                 <td>
-                  <a href="{{ route('books.show', $book->id) }}" class="btn btn-outline-primary btn-sm">
+                  <a href="{{ route('books.showbook', $book->id) }}" class="btn btn-outline-primary btn-sm">
                     View
                   </a>
                 </td>
