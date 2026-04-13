@@ -5,7 +5,18 @@
 
     <div class="container py-4">
         @if(session('status'))
-            <div class="alert alert-success">{{ session('status') }}</div>
+            <div class="alert alert-success">
+                {{ session('status') }}
+            </div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
         @endif
 
         <div class="card shadow-sm">
@@ -26,16 +37,23 @@
                         <input type="text" name="author" class="form-control" value="{{ $book->author }}" required>
                     </div>
 
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" rows="4" class="form-control"
+                            placeholder="Short book description">{{ $book->author }}</textarea>
+                    </div>
+
                     <!-- ISBN -->
                     <div class="mb-3">
                         <label class="form-label">ISBN</label>
-                        <input type="text" name="isbn" class="form-control" value="{{ $book->isbn }}" required>
+                        <input type="text" name="isbn" class="form-control" value="{{ $book->isbn }}">
                     </div>
-                    
+
                     <!-- Edition -->
                     <div class="mb-3">
                         <label class="form-label">Edition</label>
-                        <input type="text" name="edition" class="form-control" value="{{ $book->edition }}" required>
+                        <input type="text" name="edition" class="form-control" value="{{ $book->edition }}">
                     </div>
 
                     <!-- Category -->
@@ -76,4 +94,5 @@
             </div>
         </div>
     </div>
+
 </x-app-layout>

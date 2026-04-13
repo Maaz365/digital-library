@@ -52,21 +52,7 @@
         @endforelse
 
       </div>
-
-
-      <!-- Categories -->
-      {{-- <h2 class="section-title">Browse By Categories</h2>
-      <div class="categories">
-        <a href="/" class="category-tag all-cat">
-          All
-        </a>
-        @foreach ($categories as $category)
-        <a href="{{ route('category.show', $category->id) }}" class="category-tag">
-          {{ $category->name }}
-        </a>
-        @endforeach
-      </div> --}}
-
     </div>
   </div>
+
 </x-app-layout>

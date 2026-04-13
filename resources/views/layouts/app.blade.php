@@ -26,11 +26,14 @@
 <body class="font-sans antialiased">
     <div class="min-h-screen bg-gray-100">
 
-        <div class="d-flex">
-            <!-- Sidebar -->
 
+        <div class="d-flex">
+
+            <!-- Sidebar -->
             @if(Auth::check() && Auth::user()->usertype == 'admin')
                 @include('admin.sidebar')
+            @elseif(Auth::check() && Auth::user()->usertype == 'user')
+                @include('users.sidebar')
             @endif
 
             <div class="flex-grow-1">
@@ -44,13 +47,24 @@
                     </header>
                 @endisset
 
+                @if(session('error'))
+                    <div class="alert alert-danger">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
                 <!-- Page Content -->
                 {{ $slot }}
+
             </div>
 
         </div>
 
     </div>
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-3 mt-auto">
+        <p class="mb-0">© 2026 All rights reserved with ❤️.</p>
+    </footer>
     <script>
         document.getElementById("toggleSidebar").addEventListener("click", function () {
             let sidebar = document.getElementById("sidebar");

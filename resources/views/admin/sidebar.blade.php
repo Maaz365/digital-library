@@ -5,14 +5,15 @@
     </a>
     <h4 class="text-center mt-2 ms-1" style="color: #4f46e5">Digital<span style="color:#e1648c;">Library</span>
     </h4>
-    
+
   </div>
   <hr />
+
   <ul class="nav flex-column">
 
     <li class="nav-item mb-2">
       <a href="{{ route('admin.dashboard') }}" class="nav-link text-white">
-        <i class="fas fa-home me-2"></i> <span class="menu-text">Dashboard</span>
+        <i class="fas fa-home me-2"></i> <span class="menu-text">Admin Dashboard</span>
       </a>
     </li>
 
@@ -89,6 +90,20 @@
 
         </ul>
       </div>
+    </li>
+
+    <!-- Users -->
+    <li class="nav-item mt-2">
+      <a href="{{ route('admin.users') }}" class="nav-link text-white">
+        <i class="fas fa-users me-2"></i> <span class="menu-text">All Users</span>
+      </a>
+    </li>
+
+    <!-- Users -->
+    <li class="nav-item mt-2">
+      <a href="{{ route('admin.inbox') }}" class="nav-link text-white">
+        <i class="fa-solid fa-message me-2"></i> <span class="menu-text">Messages</span>
+      </a>
     </li>
 
     <li class="nav-item mt-2">

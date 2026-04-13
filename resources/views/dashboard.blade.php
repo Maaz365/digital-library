@@ -7,8 +7,40 @@
 
     <div class="container py-4">
 
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
+        @if(auth()->user()->status === 'inactive')
+            <div class="card shadow-sm p-4">
+                <div class="alert alert-warning">
+                    Your account is inactive. Please contact admin via email.
+                </div>
+                <h5 class="mb-3 text-danger">Contact Admin</h5>
+                <form method="POST" action="{{ route('contact.admin') }}">
+                    @csrf
+                    <textarea name="message" class="form-control mb-3" rows="4"
+                        placeholder="Explain your issue..."></textarea>
+                    <button class="btn btn-danger w-100">
+                        Send Email
+                    </button>
+                </form>
+            </div>
+        @endif
+
         <!-- Welcome Section -->
-        <div class="mb-4">
+        <div class="my-4">
             <h3 class="fw-bold">
                 Welcome back, {{ auth()->user()->name }} 👋
             </h3>

@@ -26,39 +26,39 @@
                     <tbody>
                         @forelse($favorites as $favorite)
 
-                        <tr>
-                            <td>{{ $favorite->book->title }}</td>
+                            <tr>
+                                <td>{{ $favorite->book->title }}</td>
 
-                            <td>{{ $favorite->book->author }}</td>
+                                <td>{{ $favorite->book->author }}</td>
 
-                            <td>
-                                {{ $favorite->book->category->name ?? 'Uncategorized' }}
-                            </td>
+                                <td>
+                                    {{ $favorite->book->category->name ?? 'Uncategorized' }}
+                                </td>
 
-                            <td>
-                                {{ $favorite->created_at->format('d M Y') }}
-                            </td>
+                                <td>
+                                    {{ $favorite->created_at->format('d M Y') }}
+                                </td>
 
-                            <td>
-                                <a href="{{ route('books.showbook', $favorite->book->id) }}"
-                                   class="btn btn-outline-primary btn-sm">
-                                    View
-                                </a>
+                                <td>
+                                    <a href="{{ route('books.showbook', $favorite->book->id) }}"
+                                        class="btn btn-outline-primary btn-sm">
+                                        View
+                                    </a>
 
-                                <a href="{{ route('books.download', $favorite->book->id) }}"
-                                   class="btn btn-success btn-sm">
-                                    Download
-                                </a>
-                            </td>
-                        </tr>
+                                    <a href="{{ route('books.download', $favorite->book->id) }}"
+                                        class="btn btn-success btn-sm">
+                                        Download
+                                    </a>
+                                </td>
+                            </tr>
 
                         @empty
 
-                        <tr>
-                            <td colspan="5" class="text-center text-muted py-4">
-                                No favorite books yet.
-                            </td>
-                        </tr>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No favorite books yet.
+                                </td>
+                            </tr>
 
                         @endforelse
                     </tbody>

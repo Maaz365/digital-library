@@ -7,21 +7,35 @@
   </x-slot>
 
   <div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-      <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-        <div class="p-6 text-gray-900" style="text-align: center; border: 1px solid blue;">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+      <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+        <div class="max-w-xl">
+
+          <div class="card-header">
+            <h4 class="mb-2">+ Add Category</h4>
+          </div>
           @if(session('status'))
-            <div style="background-color: lightblue; padding: 7px 0; margin-bottom: 20px;" class="alert alert-success">
+            <div class="alert alert-success">
               {{ session('status') }}
+            </div>
+          @endif
+          @if ($errors->any())
+            <div class="alert alert-danger">
+              <ul class="mb-0">
+                @foreach ($errors->all() as $error)
+                  <li>{{ $error }}</li>
+                @endforeach
+              </ul>
             </div>
           @endif
           <form action="{{ route('admin.createcategory') }}" method="POST">
             @csrf
-            <input type="text" name="name" placeholder="Enter Book Category here!" style="width: 400px; padding: 10px;">
+            <label class="form-label pb-2">Category Name <span class="required">*</span></label>
+
+            <input class="form-control" type="text" name="name" placeholder="Enter Book Category here!">
             <br><br>
-            <input
-              style="background: white; color: rgb(61, 112, 232); border: 1px solid rgb(61, 112, 232); padding: 3px 8px; border-radius: 4px; cursor: pointer;"
-              type="submit" name="submit" value="Add Category">
+            <input class="btn" style="background: #4f46e5; color: white;" type="submit" name="submit"
+              value="Add Category" />
           </form>
         </div>
       </div>

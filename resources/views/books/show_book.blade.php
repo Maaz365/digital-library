@@ -15,12 +15,26 @@
     </div>
 
     <div class="card shadow p-4">
+      @if(session('status'))
+        <div class="alert alert-success">
+          {{ session('status') }}
+        </div>
+      @endif
+      @if ($errors->any())
+        <div class="alert alert-danger">
+          <ul class="mb-0">
+            @foreach ($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
       <div class="row align-items-center">
 
         {{-- Left Side - Image --}}
         <div class="col-md-5 text-center">
-          <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->cover_image }}" class="img-fluid rounded"
-            style="max-height: 400px; object-fit: cover;">
+          <img src="{{ asset('storage/' . $book->cover_image) }}" alt="{{ $book->cover_image }}"
+            class="img-fluid rounded" style="max-height: 400px; object-fit: cover;">
         </div>
 
         {{-- Right Side - Details --}}

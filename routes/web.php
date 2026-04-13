@@ -6,7 +6,10 @@ use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\MessageController;
+use App\Http\Controllers\BookController;
 use App\Models\Download;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'showDataInHome'])->name('home');
@@ -16,7 +19,7 @@ Route::get('/dashboard', [HomeController::class, 'home'])
     ->name('dashboard');
 
 // my books user
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'check.status'])->group(function () {
     Route::get('/my-books', [UserController::class, 'myBooks'])->name('my.books');
     Route::get('/brows-books', [UserController::class, 'browsBooks'])->name('brows.books');
     Route::get('/dashboard/addbook', [UserController::class, 'addBook'])->name('addbook');
@@ -38,35 +41,49 @@ Route::get('/books/search', [HomeController::class, 'search'])->name('books.sear
 Route::get('/books/{book}', [HomeController::class, 'show'])->name('books.show');
 Route::get('/category/{id}', [HomeController::class, 'showCategory'])->name('category.show');
 
+// chat routes
+Route::middleware('auth')->group(function () {
+    // existing chat routes
+    Route::post('/send-message', [MessageController::class, 'send'])->name('send.message');
+    Route::get('/chat/{userId}', [MessageController::class, 'conversation'])->name('chat');
+    Route::get('/admin/messages', [MessageController::class, 'adminInbox'])->name('admin.inbox');
+    Route::get('/fetch-messages/{userId}', [MessageController::class, 'fetch']);
 
-// Route::get('admin/dashboard', [UserController::class, 'index'])
-//     ->middleware(['auth', 'admin'])
-//     ->name('admin.dashboard');
-// Route::get('admin/dashboard/post', [UserController::class, 'post'])
-//     ->middleware(['auth', 'admin']);
-// OR
-Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+    // NEW: contact admin (email)
+    Route::post('/contact-admin', [MessageController::class, 'contactAdmin'])->name('contact.admin');
+});
+
+Route::prefix('admin')->middleware(['auth', 'admin', 'check.status'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('admin.dashboard');
     Route::get('/dashboard', [AdminController::class, 'adminDashboard'])
         ->name('admin.dashboard');
 
-    Route::get('/dashboard/addcategory', [AdminController::class, 'addcategory'])->name('admin.addcategory');
-    Route::post('/dashboard/addcategory', [AdminController::class, 'createcategory'])->name('admin.createcategory');
-    Route::get('/allcategories', [AdminController::class, 'allCategories'])
-        ->name('admin.allcategories');
+    Route::get('/dashboard/addcat', [AdminController::class, 'addcategory'])->name('admin.addcategory');
+    Route::post('/dashboard/addcat', [AdminController::class, 'createcategory'])->name('admin.createcategory');
+    Route::get('/dashboard/editcat/{cat}', [AdminController::class, 'editCategory'])->name('admin.editcat');
+    Route::put('/dashboard/editcat/{cat}', [AdminController::class, 'updateCategory'])->name('admin.updatecat');
+    Route::delete('/dashboard/deletecat/{id}', [AdminController::class, 'destroyCategory'])->name('admin.destroycat');
 
     Route::get('/dashboard/addbook', [AdminController::class, 'addBook'])->name('admin.addbook');
     Route::post('/dashboard/addbook', [AdminController::class, 'createBook'])->name('admin.createbook');
+    Route::get('/dashboard/showbook/{book}', [AdminController::class, 'showBook'])->name('admin.showbook');
+    Route::get('/dashboard/editbook/{book}', [AdminController::class, 'editBook'])->name('admin.editbook');
+    Route::put('/dashboard/editbook/{book}', [AdminController::class, 'updateBook'])->name('admin.updatebook');
     Route::delete('/dashboard/deletebook/{id}', [AdminController::class, 'destroyBook'])->name('admin.destroybook');
 
+    Route::get('/allcategories', [AdminController::class, 'allCategories'])
+        ->name('admin.allcategories');
     Route::get('/allbooks', [AdminController::class, 'allBooks'])
         ->name('admin.allbooks');
 
     Route::get('/pending-books', [AdminController::class, 'pendingBooks'])->name('admin.pending.books');
-
     Route::get('/approve-book/{id}', [AdminController::class, 'approveBook'])->name('admin.approve.book');
-
     Route::get('/reject-book/{id}', [AdminController::class, 'rejectBook'])->name('admin.reject.book');
+
+    Route::get('/users', [AdminController::class, 'allUsers'])->name('admin.users');
+    Route::patch('/users/{id}/role', [AdminController::class, 'updateRole'])->name('admin.users.role');
+    Route::patch('/users/{id}/status', [AdminController::class, 'toggleStatus'])->name('admin.users.status');
+    Route::delete('/users/{id}', [AdminController::class, 'destroyUser'])->name('admin.users.delete');
 });
 
 
@@ -75,5 +92,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+// Route::middleware(['auth', 'check.status'])->group(function () {
+//     Route::post('/books/store', [BookController::class, 'store']);
+//     Route::post('/books/update/{id}', [BookController::class, 'update']);
+//     Route::delete('/books/delete/{id}', [BookController::class, 'delete']);
+// });
 
 require __DIR__ . '/auth.php';

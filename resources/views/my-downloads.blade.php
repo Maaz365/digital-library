@@ -24,43 +24,42 @@
 
                     <tbody>
                         @forelse($downloads as $download)
-                        <tr>
-                            <td>{{ $download->book->title }}</td>
+                            <tr>
+                                <td>{{ $download->book->title }}</td>
 
-                            <td>{{ $download->book->author }}</td>
+                                <td>{{ $download->book->author }}</td>
 
-                            <td>
-                                {{ $download->book->category->name ?? 'Uncategorized' }}
-                            </td>
+                                <td>
+                                    {{ $download->book->category->name ?? 'Uncategorized' }}
+                                </td>
 
-                            <td>
-                                {{ $download->created_at->format('d M Y') }}
-                            </td>
+                                <td>
+                                    {{ $download->created_at->format('d M Y') }}
+                                </td>
 
-                            <td>
-                                <a href="{{ route('books.showbook', $download->book->id) }}"
-                                   class="btn btn-outline-primary btn-sm">
-                                    View
-                                </a>
+                                <td>
+                                    <a href="{{ route('books.showbook', $download->book->id) }}"
+                                        class="btn btn-outline-primary btn-sm">
+                                        View
+                                    </a>
 
-                                <a href="{{ route('books.download', $download->book->id) }}"
-                                   class="btn btn-success btn-sm">
-                                    Download Again
-                                </a>
-                            </td>
-                        </tr>
+                                    <a href="{{ route('books.download', $download->book->id) }}"
+                                        class="btn btn-success btn-sm">
+                                        Download Again
+                                    </a>
+                                </td>
+                            </tr>
                         @empty
-                        <tr>
-                            <td colspan="5" class="text-center text-muted h3 py-4">
-                                You have not downloaded any books yet.
-                            </td>
-                        </tr>
+                            <tr>
+                                <td colspan="5" class="text-center text-muted h3 py-4">
+                                    You have not downloaded any books yet.
+                                </td>
+                            </tr>
                         @endforelse
                     </tbody>
 
                 </table>
             </div>
         </div>
-
     </div>
 </x-app-layout>

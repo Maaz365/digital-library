@@ -7,6 +7,13 @@
   </x-slot>
 
   <div class="container py-4">
+
+    @if(auth()->user()->status === 'inactive')
+      <div class="alert alert-warning text-center">
+        Your account is inactive. Some features are restricted.
+      </div>
+    @endif
+
     <!-- Welcome Section -->
     <div class="mb-4">
       <h3 class="fw-bold">
@@ -95,16 +102,22 @@
           <div class="card-body">
             <p class="text-muted mb-2 fw-semibold">Quick Actions</p>
             <div class="d-flex flex-wrap gap-2">
-              <a href="{{ route('addbook') }}" class="btn btn-primary btn-sm">
+              <a href="{{ route('addbook') }}" class="btn btn-outline-primary btn-sm my-1">
                 <i class="fas fa-plus me-1"></i> Upload Book
               </a>
-              <a href="{{ route('home') }}" class="btn btn-success btn-sm">
+              <a href="{{ route('brows.books') }}" class="btn btn-outline-success btn-sm my-1">
                 <i class="fas fa-search me-1"></i> Browse Books
               </a>
-              <a href="{{ route('my.books') }}" class="btn btn-dark btn-sm my-1">
-                <i class="fas fa-book me-1"></i> My Books
+              <a href="{{ route('admin.allbooks') }}" class="btn btn-outline-dark btn-sm my-1">
+                <i class="fas fa-book me-1"></i> All Books
               </a>
-              <a href="{{ route('profile.edit') }}" class="btn btn-outline-secondary btn-sm">
+              <a href="{{ route('admin.allcategories') }}" class="btn btn-outline-info btn-sm my-1">
+                <i class="fa-solid fa-layer-group me-1"></i> All Categories
+              </a>
+              <a href="{{ route('admin.users') }}" class="btn btn-outline-primary btn-sm my-1">
+                <i class="fas fa-users me-1"></i> All Users
+              </a>
+              <a href="{{ route('profile.edit') }}" class="btn btn-outline-secondary btn-sm my-1">
                 <i class="fas fa-user me-1"></i> Profile
               </a>
             </div>

@@ -6,15 +6,14 @@
     </h2>
   </x-slot>
 
-
   <div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-8 lg:px-10">
-      <div class="row justify-content-center">
-        <div class="col-lg-8">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
+      <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
+        <div class="max-w-xl">
 
-          <div class="card">
+          <div class="">
             <div class="card-header">
-              <h4 class="mb-0">+ Add Book</h4>
+              <h4 class="mb-2">+ Add Book</h4>
             </div>
 
             <div class="card-body">
@@ -67,14 +66,28 @@
                 {{-- category --}}
                 <div class="mb-3">
                   <label class="form-label">Category <span class="required">*</span></label>
+
                   <select name="category_id" id="category" class="form-select">
                     <option value="">Select Category</option>
+
                     @foreach($categories as $category)
                       <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
                         {{ $category->name }}
                       </option>
                     @endforeach
+
+                    {{-- NEW OPTION --}}
+                    <option value="other" {{ old('category_id') == 'other' ? 'selected' : '' }}>
+                      Other
+                    </option>
                   </select>
+                </div>
+
+                {{-- NEW CATEGORY INPUT --}}
+                <div class="mb-3" id="otherCategoryDiv" style="display: none;">
+                  <label class="form-label">Enter New Category</label>
+                  <input type="text" name="new_category" class="form-control" placeholder="Enter new category name"
+                    value="{{ old('new_category') }}">
                 </div>
 
                 <!-- Description -->
@@ -115,4 +128,22 @@
     </div>
   </div>
 
+  {{-- SCRIPT --}}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      let categorySelect = document.getElementById('category');
+      let otherDiv = document.getElementById('otherCategoryDiv');
+
+      function toggleOther() {
+        if (categorySelect.value === 'other') {
+          otherDiv.style.display = 'block';
+        } else {
+          otherDiv.style.display = 'none';
+        }
+      }
+
+      toggleOther(); // for old values
+      categorySelect.addEventListener('change', toggleOther);
+    });
+  </script>
 </x-app-layout>

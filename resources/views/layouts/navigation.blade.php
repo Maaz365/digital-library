@@ -7,46 +7,39 @@
                 <div class="shrink-0 flex items-center">
 
                     {{-- @if(Auth::check() && Auth::user()->usertype == 'admin')
-                        <a href="{{ route('home') }}">
-                            <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                        </a>
+                    <a href="{{ route('home') }}">
+                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    </a>
                     @else
-                        <a href="{{ route('home') }}">
-                            <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                        </a>
+                    <a href="{{ route('home') }}">
+                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    </a>
                     @endif --}}
 
-                    <!-- Sidebar Toggle Button -->
-                    <button class="btn btn-dark" id="toggleSidebar">
-                        <i id="toggleIcon" class="fas fa-angles-left"></i>
-                    </button>
+                    @if(Auth::check() && Auth::user()->usertype == 'admin')
+                        <!-- Sidebar Toggle Button -->
+                        <button class="btn btn-dark" id="toggleSidebar">
+                            <i id="toggleIcon" class="fas fa-angles-left"></i>
+                        </button>
+                    @else
+                        <!-- Sidebar Toggle Button -->
+                        <button class="btn btn-dark" id="toggleSidebar">
+                            <i id="toggleIcon" class="fas fa-angles-left"></i>
+                        </button>
+                    @endif
 
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     @if(Auth::check() && Auth::user()->usertype == 'admin')
-                        <x-nav-link class="text-white" :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        <x-nav-link class="text-white" :href="route('admin.addcategory')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('Add Category') }}
-                        </x-nav-link>
-                        <x-nav-link class="text-white" :href="route('admin.addbook')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('Add Book') }}
-                        </x-nav-link>
-                        <x-nav-link class="text-white" :href="route('admin.allbooks')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('All Books') }}
-                        </x-nav-link>
-                        <x-nav-link class="text-white" :href="route('admin.pending.books')" :active="request()->routeIs('admin.dashboard')">
-                            {{ __('Pending Books') }}
+                        <x-nav-link class="text-white" :href="route('admin.dashboard')"
+                            :active="request()->routeIs('admin.dashboard')">
+                            {{ __('Admin Dashboard') }}
                         </x-nav-link>
                     @else
-                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                            {{ __('Dashboard') }}
-                        </x-nav-link>
-                        <x-nav-link :href="route('addbook')" :active="request()->routeIs('dashboard')">
-                            {{ __('Add Book') }}
+                        <x-nav-link class="text-white" :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                            {{ __('User Dashboard') }}
                         </x-nav-link>
                     @endif
                 </div>
@@ -54,14 +47,13 @@
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
+
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
                         <button
                             class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
 
                             <div>{{ Auth::user()->name }}</div>
-
-
                             <div class="ms-1">
                                 <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg"
                                     viewBox="0 0 20 20">
@@ -81,7 +73,6 @@
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
                             <x-dropdown-link :href="route('logout')" onclick="event.preventDefault();
                                                 this.closest('form').submit();">
                                 {{ __('Log Out') }}
