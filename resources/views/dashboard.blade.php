@@ -1,217 +1,277 @@
 <x-app-layout>
+<link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
     <x-slot name="header">
-        <h2 class="h4 mb-0">
-            Dashboard
+        <h2 class="h4 mb-0 fw-bold">
+            <i class="fas fa-gauge-high me-2 text-dark"></i> Dashboard
         </h2>
     </x-slot>
 
     <div class="container py-4">
 
+        <!-- Alerts -->
         @if(session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
+            <div class="alert alert-success shadow-sm">
+                <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
             </div>
         @endif
+
         @if ($errors->any())
-            <div class="alert alert-danger">
+            <div class="alert alert-danger shadow-sm">
                 <ul class="mb-0">
                     @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
+                        <li><i class="fas fa-exclamation-circle me-1"></i> {{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
+        <!-- HERO SECTION -->
+        <div class="p-4 p-md-5 bg-secondary mb-4 text-white rounded-4 shadow-lg">
+
+            <h2 class="fw-bold mb-1">
+                Welcome back, {{ auth()->user()->name }} <i class="fas fa-hand text-warning"></i>
+            </h2>
+
+            <p class="mb-0 opacity-75">
+                Manage your books, categories, and explore your digital library dashboard.
+            </p>
+
+        </div>
+
+        <!-- INACTIVE USER WARNING -->
         @if(auth()->user()->status === 'inactive')
-            <div class="card shadow-sm p-4">
-                <div class="alert alert-warning">
-                    Your account is inactive. Please contact admin via email.
+            <div class="card border-warning shadow-sm mb-4">
+                <div class="card-body">
+
+                    <h5 class="text-warning fw-bold">
+                        <i class="fas fa-triangle-exclamation me-1"></i> Account Inactive
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        Your account is inactive. Contact admin to restore access.
+                    </p>
+
+                    <form method="POST" action="{{ route('contact.admin') }}">
+                        @csrf
+                        <textarea name="message" class="form-control mb-3" rows="3"
+                            placeholder="Explain your issue..."></textarea>
+
+                        <button class="btn btn-danger w-100">
+                            <i class="fas fa-paper-plane me-1"></i> Send Email
+                        </button>
+                    </form>
+
                 </div>
-                <h5 class="mb-3 text-danger">Contact Admin</h5>
-                <form method="POST" action="{{ route('contact.admin') }}">
-                    @csrf
-                    <textarea name="message" class="form-control mb-3" rows="4"
-                        placeholder="Explain your issue..."></textarea>
-                    <button class="btn btn-danger w-100">
-                        Send Email
-                    </button>
-                </form>
             </div>
         @endif
 
-        <!-- Welcome Section -->
-        <div class="my-4">
-            <h3 class="fw-bold">
-                Welcome back, {{ auth()->user()->name }} 👋
-            </h3>
-            <p class="text-muted">
-                Manage your books and explore the digital library.
-            </p>
-        </div>
-
-        <!-- Notifications -->
-        <div class="alert alert-info d-flex align-items-center" role="alert">
-            <i class="fas fa-info-circle me-2"></i>
-            You have {{ $newBooksCount ?? 0 }} new books in your favorite categories!
-        </div>
-
-        <!-- Stats Cards -->
+        <!-- STATS -->
         <div class="row g-4 mb-4">
-            <div class="col-md-3">
-                <div class="card shadow-sm h-100">
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 stat-card">
                     <div class="card-body d-flex justify-content-between align-items-center">
+
                         <div>
                             <p class="text-muted mb-1">Total Books</p>
                             <h3 class="fw-bold">{{ $totalBooks }}</h3>
                         </div>
-                        <div class="text-primary fs-2">
+
+                        <div class="icon-box bg-primary text-white">
                             <i class="fas fa-book"></i>
                         </div>
+
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-3">
-                <div class="card shadow-sm h-100">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 stat-card">
                     <div class="card-body d-flex justify-content-between align-items-center">
+
                         <div>
-                            <p class="text-muted mb-1">My Uploaded Books</p>
+                            <p class="text-muted mb-1">My Books</p>
                             <h3 class="fw-bold">{{ $myBooks }}</h3>
                         </div>
-                        <div class="text-success fs-2">
+
+                        <div class="icon-box bg-success text-white">
                             <i class="fas fa-upload"></i>
                         </div>
+
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-3">
-                <div class="card shadow-sm h-100">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100 stat-card">
                     <div class="card-body d-flex justify-content-between align-items-center">
+
                         <div>
-                            <p class="text-muted mb-1">Total Categories</p>
+                            <p class="text-muted mb-1">Categories</p>
                             <h3 class="fw-bold">{{ $totalCategories }}</h3>
                         </div>
-                        <div class="text-warning fs-2">
+
+                        <div class="icon-box bg-warning text-white">
                             <i class="fas fa-list"></i>
                         </div>
+
                     </div>
                 </div>
             </div>
 
-
         </div>
 
-        <!-- Quick Actions -->
-        <div class="row g-4 mb-4">
-            <div class="col-md-12">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <p class="text-muted mb-2 fw-semibold">Quick Actions</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('addbook') }}" class="btn btn-primary btn-sm my-1">
-                                <i class="fas fa-plus me-1"></i> Upload Book
-                            </a>
-                            <a href="{{ route('brows.books') }}" class="btn btn-success btn-sm my-1">
-                                <i class="fas fa-search me-1"></i> Browse Books
-                            </a>
-                            <a href="{{ route('profile.edit') }}" class="btn btn-secondary btn-sm my-1 text-white">
-                                <i class="fas fa-user me-1"></i> Profile
-                            </a>
-                            <a href="{{ route('my.books') }}" class="btn btn-dark btn-sm my-1">
-                                <i class="fas fa-book me-1"></i> My Books
-                            </a>
-                            <a href="{{ route('my.downloads') }}" class="btn btn-info btn-sm my-1 text-white">
-                                <i class="fas fa-download"></i> My Downloads
-                            </a>
-                            <a href="{{ route('my.favorites') }}" class="btn btn-danger btn-sm my-1 text-white">
-                                <i class="fas fa-heart"></i> My Favorites
-                            </a>
-                        </div>
-                    </div>
+        <!-- QUICK ACTIONS -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body">
+
+                <h6 class="fw-bold mb-3 text-muted">
+                    <i class="fas fa-bolt me-1"></i> Quick Actions
+                </h6>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a href="{{ route('addbook') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> Upload Book
+                    </a>
+
+                    <a href="{{ route('brows.books') }}" class="btn btn-success">
+                        <i class="fas fa-search me-1"></i> Browse
+                    </a>
+
+                    <a href="{{ route('profile.edit') }}" class="btn btn-secondary text-white">
+                        <i class="fas fa-user me-1"></i> Profile
+                    </a>
+
+                    <a href="{{ route('my.books') }}" class="btn btn-dark">
+                        <i class="fas fa-book me-1"></i> My Books
+                    </a>
+
+                    <a href="{{ route('my.downloads') }}" class="btn btn-info text-white">
+                        <i class="fas fa-download me-1"></i> Downloads
+                    </a>
+
+                    <a href="{{ route('my.favorites') }}" class="btn btn-danger">
+                        <i class="fas fa-heart me-1"></i> Favorites
+                    </a>
+
                 </div>
+
             </div>
         </div>
 
-        <!-- Chart Section -->
-        <div class="row mb-4">
-            <div class="col-md-12">
-                <div class="card shadow-sm">
-                    <div class="card-header bg-white fw-semibold">
-                        Books Uploaded Per Month
-                    </div>
-                    <div class="card-body">
-                        <canvas id="booksChart" height="100"></canvas>
-                    </div>
-                </div>
+        <!-- CHART -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white fw-bold">
+                <i class="fas fa-chart-column me-1 text-primary"></i> Books Uploaded Per Month
+            </div>
+            <div class="card-body">
+                <canvas id="booksChart" height="100"></canvas>
             </div>
         </div>
 
-        <!-- Recent Uploads Table -->
-        <div class="card shadow-sm">
-            <div class="card-header bg-white fw-semibold">
-                My Recent Uploads
+        <!-- RECENT TABLE -->
+        <div class="card shadow-sm border-0">
+
+            <div class="card-header bg-white fw-bold">
+                <i class="fas fa-clock me-1 text-primary"></i> Recent Uploads
             </div>
-            <div class="card-body p-0">
-                <table class="table table-hover mb-0">
+
+            <div class="card-body p-0 table-responsive">
+
+                <table class="table table-hover mb-0 align-middle">
+
                     <thead class="table-light">
                         <tr>
                             <th>Title</th>
                             <th>Author</th>
                             <th>Category</th>
-                            <th>Uploaded At</th>
+                            <th>Date</th>
                             <th>Action</th>
                         </tr>
                     </thead>
+
                     <tbody>
+
                         @forelse($recentMyBooks as $book)
+
                             <tr>
-                                <td>{{ $book->title }}</td>
+                                <td class="fw-semibold">{{ $book->title }}</td>
                                 <td>{{ $book->author }}</td>
-                                <td>{{ $book->category->name ?? 'Uncategorized' }}</td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        {{ $book->category->name ?? 'N/A' }}
+                                    </span>
+                                </td>
                                 <td>{{ $book->created_at->format('d M Y') }}</td>
                                 <td>
                                     <a href="{{ route('books.showbook', $book->id) }}"
-                                        class="btn btn-outline-primary btn-sm">
+                                        class="btn btn-sm btn-outline-primary">
                                         View
                                     </a>
                                 </td>
                             </tr>
+
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center text-muted">No uploads yet</td>
+                                <td colspan="5" class="text-center py-4 text-muted">
+                                    No uploads yet
+                                </td>
                             </tr>
                         @endforelse
+
                     </tbody>
+
                 </table>
+
             </div>
         </div>
 
     </div>
 
-    <!-- Chart.js Script -->
+    <!-- STYLES -->
+    <style>
+        .stat-card {
+            transition: 0.3s;
+            border-radius: 16px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+    </style>
+
+    <!-- CHART -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        const ctx = document.getElementById('booksChart').getContext('2d');
-        const booksChart = new Chart(ctx, {
+        const ctx = document.getElementById('booksChart');
+        new Chart(ctx, {
             type: 'bar',
             data: {
                 labels: {!! json_encode($months ?? []) !!},
                 datasets: [{
-                    label: 'Books Uploaded',
+                    label: 'Books',
                     data: {!! json_encode($booksPerMonth ?? []) !!},
-                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
+                    backgroundColor: '#4f46e5'
                 }]
             },
             options: {
                 responsive: true,
                 plugins: {
-                    legend: { display: false },
+                    legend: { display: false }
                 },
                 scales: {
-                    y: { beginAtZero: true, stepSize: 1 }
+                    y: { beginAtZero: true }
                 }
             }
         });

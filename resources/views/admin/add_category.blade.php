@@ -1,45 +1,72 @@
 <x-app-layout>
 
-  <x-slot name="header">
-    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-      {{ __('Add New Category') }}
+<x-slot name="header">
+    <h2 class="h4 mb-0">
+        <i class="fas fa-folder-plus me-2"></i> Add New Category
     </h2>
-  </x-slot>
+</x-slot>
 
-  <div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-      <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-        <div class="max-w-xl">
+<div class="container-fluid py-4 px-lg-5">
 
-          <div class="card-header">
-            <h4 class="mb-2">+ Add Category</h4>
-          </div>
-          @if(session('status'))
-            <div class="alert alert-success">
-              {{ session('status') }}
-            </div>
-          @endif
-          @if ($errors->any())
-            <div class="alert alert-danger">
-              <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                  <li>{{ $error }}</li>
-                @endforeach
-              </ul>
-            </div>
-          @endif
-          <form action="{{ route('admin.createcategory') }}" method="POST">
-            @csrf
-            <label class="form-label pb-2">Category Name <span class="required">*</span></label>
-
-            <input class="form-control" type="text" name="name" placeholder="Enter Book Category here!">
-            <br><br>
-            <input class="btn" style="background: #4f46e5; color: white;" type="submit" name="submit"
-              value="Add Category" />
-          </form>
-        </div>
-      </div>
+    <!-- Page Title -->
+    <div class="mb-4">
+        <h3 class="fw-bold text-dark">
+            <i class="fas fa-tags text-dark me-2"></i> Category Management
+        </h3>
+        <p class="text-muted mb-0">Create and organize your book categories</p>
     </div>
-  </div>
+
+    <!-- Card (FULL WIDTH) -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-secondary text-white py-3">
+            <i class="fas fa-folder-plus me-2"></i> Add New Category
+        </div>
+
+        <div class="card-body p-5">
+
+            <!-- Alerts -->
+            @if(session('status'))
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-1"></i>
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <!-- Form -->
+            <form action="{{ route('admin.createcategory') }}" method="POST">
+
+                @csrf
+
+                <div class="row justify-content-center">
+
+                    <div class="col-lg-8">
+
+                        <!-- Input -->
+                        <label class="form-label fw-semibold mb-2">
+                            <i class="fas fa-folder me-1"></i> Category Name *
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               class="form-control form-control-lg "
+                               placeholder="Enter category name...">
+                             @error('name')  <small class="text-danger">{{ $message }}</small>
+                             @enderror
+                        <!-- Button -->
+                        <button type="submit" class="btn btn-sm btn-secondary btn-lg w-100 mt-4">
+                            <i class="fas fa-plus-circle me-1"></i> Add Category
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
 
 </x-app-layout>

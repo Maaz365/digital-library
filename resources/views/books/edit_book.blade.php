@@ -1,98 +1,186 @@
 <x-app-layout>
+
     <x-slot name="header">
-        <h2 class="h4 mb-0">Edit Book</h2>
+        <div class="d-flex align-items-center justify-content-between">
+            <h2 class="h4 mb-0 fw-bold">
+                <i class="fas fa-pen-to-square text-warning me-2"></i> Edit Book
+            </h2>
+        </div>
     </x-slot>
 
     <div class="container py-4">
+
+        {{-- ALERTS --}}
         @if(session('status'))
-            <div class="alert alert-success">
-                {{ session('status') }}
+            <div class="alert alert-success shadow-sm border-0 rounded-3">
+                <i class="fas fa-check-circle me-1"></i> {{ session('status') }}
             </div>
         @endif
+
         @if ($errors->any())
-            <div class="alert alert-danger">
+            <div class="alert alert-danger shadow-sm border-0 rounded-3">
                 <ul class="mb-0">
                     @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
+                        <li><i class="fas fa-exclamation-circle me-1"></i> {{ $error }}</li>
                     @endforeach
                 </ul>
             </div>
         @endif
 
-        <div class="card shadow-sm">
-            <div class="card-body">
-                <form action="{{ route('books.update', $book->id) }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    @method('PUT')
+        <div class="row g-4">
 
-                    <!-- Title -->
-                    <div class="mb-3">
-                        <label class="form-label">Title</label>
-                        <input type="text" name="title" class="form-control" value="{{ $book->title }}" required>
+            {{-- FORM --}}
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm rounded-4">
+                    <div class="card-body p-4">
+
+                        <h5 class="fw-bold mb-4">
+                            <i class="fas fa-edit text-primary me-2"></i> Book Details
+                        </h5>
+
+                        <form action="{{ route('books.update', $book->id) }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            @method('PUT')
+
+                            {{-- TITLE --}}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Title</label>
+                                <input type="text" name="title" class="form-control form-control-lg"
+                                    value="{{ $book->title }}" required>
+                            </div>
+
+                            <div class="row">
+                                {{-- AUTHOR --}}
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Author</label>
+                                    <input type="text" name="author" class="form-control"
+                                        value="{{ $book->author }}" required>
+                                </div>
+                                
+                                {{-- CO AUTHOR --}}
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Co_Author</label>
+                                    <input type="text" name="co_author" class="form-control"
+                                        value="{{ $book->co_author }}" required>
+                                </div>
+                            </div>
+
+                            {{-- DESCRIPTION (FIXED) --}}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Description</label>
+                                <textarea name="description" rows="4" class="form-control"
+                                    placeholder="Write book description...">{{ $book->description }}</textarea>
+                            </div>
+
+                            <div class="row">
+
+                                {{-- ISBN --}}
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">ISBN</label>
+                                    <input type="text" name="isbn" class="form-control"
+                                        value="{{ $book->isbn }}">
+                                </div>
+
+                                {{-- EDITION --}}
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Edition</label>
+                                    <input type="text" name="edition" class="form-control"
+                                        value="{{ $book->edition }}">
+                                </div>
+
+                            </div>
+
+                            {{-- CATEGORY --}}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Category</label>
+                                <select name="category_id" class="form-select">
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}"
+                                            {{ $book->category_id == $category->id ? 'selected' : '' }}>
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            {{-- FILES --}}
+                            <div class="row">
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">Cover Image</label>
+                                    <input type="file" name="cover_image" class="form-control">
+
+                                    @if($book->cover_image)
+                                        <img src="{{ asset('storage/' . $book->cover_image) }}"
+                                            class="rounded shadow-sm mt-2"
+                                            width="110">
+                                    @endif
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">PDF File</label>
+                                    <input type="file" name="pdf_file" class="form-control">
+
+                                    @if($book->pdf_file)
+                                        <a href="{{ asset('storage/' . $book->pdf_file) }}"
+                                           target="_blank"
+                                           class="btn btn-sm btn-outline-primary mt-2">
+                                            <i class="fas fa-file-pdf me-1"></i> View Current PDF
+                                        </a>
+                                    @endif
+                                </div>
+
+                            </div>
+
+                            {{-- BUTTON --}}
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="submit" class="btn btn-primary px-4 rounded-pill">
+                                    <i class="fas fa-save me-1"></i> Update Book
+                                </button>
+                            </div>
+
+                        </form>
+
                     </div>
+                </div>
 
-                    <!-- Author -->
-                    <div class="mb-3">
-                        <label class="form-label">Author</label>
-                        <input type="text" name="author" class="form-control" value="{{ $book->author }}" required>
-                    </div>
-
-                    <!-- Description -->
-                    <div class="mb-3">
-                        <label class="form-label">Description</label>
-                        <textarea name="description" rows="4" class="form-control"
-                            placeholder="Short book description">{{ $book->author }}</textarea>
-                    </div>
-
-                    <!-- ISBN -->
-                    <div class="mb-3">
-                        <label class="form-label">ISBN</label>
-                        <input type="text" name="isbn" class="form-control" value="{{ $book->isbn }}">
-                    </div>
-
-                    <!-- Edition -->
-                    <div class="mb-3">
-                        <label class="form-label">Edition</label>
-                        <input type="text" name="edition" class="form-control" value="{{ $book->edition }}">
-                    </div>
-
-                    <!-- Category -->
-                    <div class="mb-3">
-                        <label class="form-label">Category</label>
-                        <select name="category_id" class="form-select">
-                            @foreach($categories as $category)
-                                <option value="{{ $category->id }}" {{ $book->category_id == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Cover Image</label>
-                        <input type="file" name="cover_image" class="form-control">
-                        @if($book->cover_image)
-                            <img src="{{ asset('storage/' . $book->cover_image) }}" alt="cover" class="img-fluid mt-2"
-                                width="120">
-                        @endif
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">PDF File</label>
-                        <input type="file" name="pdf_file" class="form-control">
-                        @if($book->pdf_file)
-                            <a href="{{ asset('storage/' . $book->pdf_file) }}" target="_blank" class="d-block mt-1">
-                                Current PDF
-                            </a>
-                        @endif
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-1"></i> Update Book
-                    </button>
-                </form>
             </div>
+
+            {{-- PREVIEW --}}
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-4">
+
+                    <div class="card-body text-center p-4">
+
+                        <h6 class="fw-bold mb-3">
+                            <i class="fas fa-eye text-success me-1"></i> Preview
+                        </h6>
+
+                        <img src="{{ asset('storage/' . $book->cover_image) }}"
+                             class="img-fluid rounded shadow-sm mb-3"
+                             style="max-height: 250px; object-fit: cover;">
+
+                        <h5 class="fw-bold">{{ $book->title }}</h5>
+                        <p class="text-muted">author: {{ $book->author }}</p>
+
+                        <span class="badge bg-secondary mb-2">
+                            {{ $book->category->name ?? 'Uncategorized' }}
+                        </span>
+
+                        <p class="text-muted small mt-2">
+                            {{ Str::limit($book->description, 120) }}
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
         </div>
+
     </div>
 
 </x-app-layout>

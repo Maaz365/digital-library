@@ -1,71 +1,108 @@
 <x-app-layout>
 
   <x-slot name="header">
-    <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-      {{ __('Add New Book') }}
+    <h2 class="h4 mb-0">
+      <i class="fas fa-book me-2"></i> Add New Book
     </h2>
   </x-slot>
 
-  <div class="py-12">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-      <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-        <div class="max-w-xl">
+  <div class="container py-4">
 
-          <div class="">
-            <div class="card-header">
-              <h4 class="mb-2">+ Add Book</h4>
-            </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
 
-            <div class="card-body">
-              @if(session('status'))
-                <div class="alert alert-success">
-                  {{ session('status') }}
-                </div>
-              @endif
-              @if ($errors->any())
-                <div class="alert alert-danger">
-                  <ul class="mb-0">
-                    @foreach ($errors->all() as $error)
-                      <li>{{ $error }}</li>
-                    @endforeach
-                  </ul>
-                </div>
-              @endif
+        <!-- Card -->
+        <div class="card shadow-sm border-0">
 
-              <form action="{{ route('admin.createbook') }}" method="POST" enctype="multipart/form-data">
-                @csrf
+          <!-- Header -->
+          <div class="card-header bg-dark text-white">
+            <i class="fas fa-plus-circle me-2"></i>
+            Book Information
+          </div>
+
+          <div class="card-body">
+
+            <!-- Alerts -->
+            @if(session('success'))
+              <div class="alert alert-success">
+                <i class="fas fa-check-circle me-1"></i>
+                {{ session('success') }}
+              </div>
+            @endif
+
+            @if ($errors->any())
+              <div class="alert alert-danger">
+                <ul class="mb-0">
+                  @foreach ($errors->all() as $error)
+                    <li><i class="fas fa-exclamation-circle me-1"></i> {{ $error }}</li>
+                  @endforeach
+                </ul>
+              </div>
+            @endif
+
+            <form action="{{ route('admin.createbook') }}" method="POST" enctype="multipart/form-data">
+              @csrf
+
+              <div class="row g-3">
 
                 <!-- Title -->
-                <div class="mb-3">
-                  <label class="form-label">Book Title <span class="required">*</span></label>
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-heading me-1"></i> Title *
+                  </label>
                   <input type="text" name="title" class="form-control" placeholder="Enter book title"
                     value="{{ old('title') }}">
                 </div>
 
                 <!-- Author -->
-                <div class="mb-3">
-                  <label class="form-label">Author <span class="required">*</span></label>
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-user me-1"></i> Author *
+                  </label>
                   <input type="text" name="author" class="form-control" placeholder="Author name"
                     value="{{ old('author') }}">
                 </div>
 
+                <!-- Co_Author -->
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-user me-1"></i> Author *
+                  </label>
+                  <input type="text" name="co_author" class="form-control" placeholder="Co_Author Name"
+                    value="{{ old('co_author') }}">
+                </div>
+
                 <!-- ISBN -->
-                <div class="mb-3">
-                  <label class="form-label">ISBN</label>
-                  <input type="text" name="isbn" class="form-control" placeholder="Enter ISBN number"
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-barcode me-1"></i> ISBN
+                  </label>
+                  <input type="text" name="isbn" class="form-control" placeholder="ISBN number"
                     value="{{ old('isbn') }}">
                 </div>
 
                 <!-- Edition -->
-                <div class="mb-3">
-                  <label class="form-label">Edition</label>
-                  <input type="text" name="edition" class="form-control" placeholder="Example: 1st Edition"
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-layer-group me-1"></i> Edition
+                  </label>
+                  <input type="text" name="edition" class="form-control" placeholder="e.g. 1st Edition"
                     value="{{ old('edition') }}">
                 </div>
 
-                {{-- category --}}
-                <div class="mb-3">
-                  <label class="form-label">Category <span class="required">*</span></label>
+                <!-- Published Date -->
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-calendar me-1"></i> Published Date
+                  </label>
+                  <input type="date" name="published_at" class="form-control" value="{{ old('published_at') }}">
+                </div>
+
+                <!-- Category -->
+                <div class="col-md-6">
+                  <label class="form-label">
+                    <i class="fas fa-list me-1"></i> Category *
+                  </label>
 
                   <select name="category_id" id="category" class="form-select">
                     <option value="">Select Category</option>
@@ -76,74 +113,75 @@
                       </option>
                     @endforeach
 
-                    {{-- NEW OPTION --}}
-                    <option value="other" {{ old('category_id') == 'other' ? 'selected' : '' }}>
-                      Other
-                    </option>
+                    <option value="other">Other</option>
                   </select>
                 </div>
 
-                {{-- NEW CATEGORY INPUT --}}
-                <div class="mb-3" id="otherCategoryDiv" style="display: none;">
-                  <label class="form-label">Enter New Category</label>
-                  <input type="text" name="new_category" class="form-control" placeholder="Enter new category name"
-                    value="{{ old('new_category') }}">
+                <!-- New Category -->
+                <div class="col-md-6" id="otherCategoryDiv" style="display:none;">
+                  <label class="form-label">
+                    <i class="fas fa-plus me-1"></i> New Category
+                  </label>
+                  <input type="text" name="new_category" class="form-control" placeholder="Enter new category">
                 </div>
 
-                <!-- Description -->
-                <div class="mb-3">
-                  <label class="form-label">Description</label>
-                  <textarea name="description" rows="4" class="form-control"
-                    placeholder="Short book description">{{ old('description') }}</textarea>
-                </div>
-
-                <!-- Cover Image -->
-                <div class="mb-3">
-                  <label class="form-label">Cover Image</label>
+                <!-- Cover -->
+                <div class="col-12">
+                  <label class="form-label">
+                    <i class="fas fa-image me-1"></i> Cover Image
+                  </label>
                   <input type="file" name="cover_image" class="form-control">
                 </div>
 
-                <!-- PDF File -->
-                <div class="mb-3">
-                  <label class="form-label">PDF File <span class="required">*</span></label>
+                <!-- PDF -->
+                <div class="col-12">
+                  <label class="form-label">
+                    <i class="fas fa-file-pdf me-1 text-danger"></i> PDF File *
+                  </label>
                   <input type="file" name="pdf_file" class="form-control" accept=".pdf">
                 </div>
 
-                <!-- Published Date -->
-                <div class="mb-4">
-                  <label class="form-label">Published Date</label>
-                  <input type="date" name="published_at" class="form-control" value="{{ old('published_at') }}">
+                <!-- Description -->
+                <div class="col-12">
+                  <label class="form-label">
+                    <i class="fas fa-align-left me-1"></i> Description
+                  </label>
+                  <textarea name="description" rows="4" class="form-control"
+                    placeholder="Write short description...">{{ old('description') }}</textarea>
                 </div>
 
-                <!-- Buttons -->
-                <div class="d-flex justify-content-end gap-2">
-                  <button type="submit" class="btn btn-primary">Save Book</button>
-                </div>
-              </form>
-            </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="mt-4 d-flex justify-content-end">
+                <button class="btn btn-primary px-4">
+                  <i class="fas fa-save me-1"></i> Save Book
+                </button>
+              </div>
+
+            </form>
+
           </div>
-
         </div>
+
       </div>
     </div>
+
   </div>
 
-  {{-- SCRIPT --}}
+  <!-- Script -->
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       let categorySelect = document.getElementById('category');
       let otherDiv = document.getElementById('otherCategoryDiv');
 
       function toggleOther() {
-        if (categorySelect.value === 'other') {
-          otherDiv.style.display = 'block';
-        } else {
-          otherDiv.style.display = 'none';
-        }
+        otherDiv.style.display = categorySelect.value === 'other' ? 'block' : 'none';
       }
 
-      toggleOther(); // for old values
+      toggleOther();
       categorySelect.addEventListener('change', toggleOther);
     });
   </script>
+
 </x-app-layout>

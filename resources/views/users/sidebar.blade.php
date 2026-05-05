@@ -1,4 +1,5 @@
-<div id="sidebar" class="bg-dark text-white p-3 vh-100 sidebar" style="width:250px;">
+<div id="sidebar" class="bg-dark text-white p-3 vh-100 sidebar position-fixed"
+  style="width:250px; top:0; left:0; height:100vh; z-index:1000;">
   <div class="d-flex align-items-center justify-content-center">
     <a href="{{ route('home') }}">
       <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
@@ -16,33 +17,6 @@
         <i class="fas fa-home me-2"></i> <span class="menu-text">User Dashboard</span>
       </a>
     </li>
-
-    <!-- Profile -->
-    <li class="nav-item">
-      <a class="nav-link text-white" data-bs-toggle="collapse" href="#profileMenu" role="button">
-        <i class="fas fa-user me-2"></i> <span class="menu-text">Profile</span>
-      </a>
-
-      <div class="collapse" id="profileMenu">
-        <ul class="nav flex-column ms-3">
-          <li class="nav-item">
-            <a href="{{ route('profile.edit') }}" class="nav-link text-white">Edit Profile</a>
-          </li>
-
-          <li class="nav-item">
-            <form method="POST" action="{{ route('logout') }}">
-              @csrf
-
-              <x-dropdown-link class="nav-link" :href="route('logout')" onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                {{ __('Log Out') }}
-              </x-dropdown-link>
-            </form>
-          </li>
-        </ul>
-      </div>
-    </li>
-
     <!-- Books -->
     <li class="nav-item mt-2">
       <a class="nav-link text-white" data-bs-toggle="collapse" href="#booksMenu" role="button">
@@ -79,12 +53,30 @@
         <i class="fa-solid fa-download me-2"></i> <span class="menu-text">My Downloads</span>
       </a>
     </li>
-
-    <!-- Settings -->
-    <li class="nav-item mt-2">
-      <a href="" class="nav-link text-white">
-        <i class="fa-solid fa-gear me-2"></i> <span class="menu-text">Settings</span>
+  <!-- Profile -->
+    <li class="nav-item">
+      <a class="nav-link text-white" data-bs-toggle="collapse" href="#profileMenu" role="button">
+        <i class="fas fa-user me-2"></i> <span class="menu-text">Profile</span>
       </a>
+
+      <div class="collapse" id="profileMenu">
+        <ul class="nav flex-column ms-3">
+          <li class="nav-item">
+            <a href="{{ route('profile.edit') }}" class="nav-link text-white">Edit Profile</a>
+          </li>
+
+          <li class="nav-item">
+            <form method="POST" action="{{ route('logout') }}">
+              @csrf
+
+              <x-dropdown-link class="nav-link" :href="route('logout')" onclick="event.preventDefault();
+                                                this.closest('form').submit();">
+                {{ __('Log Out') }}
+              </x-dropdown-link>
+            </form>
+          </li>
+        </ul>
+      </div>
     </li>
 
   </ul>

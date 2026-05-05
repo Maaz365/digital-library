@@ -26,16 +26,15 @@ class UserController extends Controller
     {
         $q = $request->input('query');
 
-        // $books = Book::with('user')
-        //     ->where('title', 'like', "%$q%")
-        //     ->orWhere('author', 'like', "%$q%")
-        //     ->get();
-
         $books = Book::with('user', 'category')
-            ->where('title', 'like', "%$q%")
-            ->orWhere('author', 'like', "%$q%")
-            ->orWhereHas('category', function ($query) use ($q) {
-                $query->where('name', 'like', "%$q%");
+            ->where('status', 'approved')
+
+            ->where(function ($query) use ($q) {
+                $query->where('title', 'like', "%$q%")
+                    ->orWhere('author', 'like', "%$q%")
+                    ->orWhereHas('category', function ($q2) use ($q) {
+                        $q2->where('name', 'like', "%$q%");
+                    });
             })
             ->get();
 
@@ -46,21 +45,16 @@ class UserController extends Controller
 
     public function addBook()
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive.');
-        }
         $categories = Category::all();
         return view('books.add_book', compact('categories'));
     }
 
     public function createBook(Request $request)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You can NOT perform this action.');
-        }
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
+            'co_author' => 'string|max:255',
             'category_id' => 'required',
             'new_category' => 'nullable|string|max:255',
             'description' => 'nullable|string',
@@ -134,9 +128,6 @@ class UserController extends Controller
 
     public function editBook(Book $book)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You cannot perform this action.');
-        }
         // Ensure the user can only edit their own books
         if ($book->user_id !== auth()->id()) {
             abort(403, 'Unauthorized');
@@ -148,9 +139,6 @@ class UserController extends Controller
 
     public function updateBook(Request $request, Book $book)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You cannot perform this action.');
-        }
         // Ensure the user can only update their own books
         if ($book->user_id !== auth()->id()) {
             abort(403, 'Unauthorized');
@@ -159,6 +147,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
+            'co_author' => 'string|max:255',
             'category_id' => 'required|exists:categories,id',
             'description' => 'nullable|string',
             'cover_image' => 'nullable|image|max:2048',
@@ -183,9 +172,6 @@ class UserController extends Controller
 
     public function destroyBook(Book $book)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You cannot perform this action.');
-        }
         // Ensure the user can only delete their own book
         if ($book->user_id !== auth()->id()) {
             abort(403, 'Unauthorized');

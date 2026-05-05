@@ -14,11 +14,19 @@ class AdminMiddleware
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-    public function handle(Request $request, Closure $next): Response
+      public function handle($request, Closure $next)
     {
-        if(Auth::check() && Auth::user()->usertype == 'admin') {
-            return $next($request);
+    
+        if (!auth()->check()) {
+            return redirect('/login');
         }
-        abort(403, 'Unauthorized Access');
+
+        if (auth()->user()->role == "admin") {
+        
+            return $next($request);
+        
+        }
+            
+            abort(403, 'Unauthorized');
     }
 }

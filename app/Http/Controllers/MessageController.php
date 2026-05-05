@@ -18,67 +18,10 @@ class MessageController extends Controller
 
         $user = auth()->user();
 
-        Mail::to('maazniazi2001@gmail.com')->send(
+        Mail::to('samiaziziazizi6367@gmail.com')->send(
             new ContactAdminMail($user, $request->message)
         );
 
         return back()->with('success', 'Message sent to admin via Email successfully.');
-    }
-    public function send(Request $request)
-    {
-        $request->validate([
-            'receiver_id' => 'required|exists:users,id',
-            'message' => 'required|string'
-        ]);
-
-        Message::create([
-            'sender_id' => auth()->id(),
-            'receiver_id' => $request->receiver_id,
-            'message' => $request->message,
-        ]);
-
-        return back()->with('success', 'Message sent successfully.');
-    }
-
-    public function conversation($userId)
-    {
-        $messages = Message::where(function ($q) use ($userId) {
-            $q->where('sender_id', auth()->id())
-                ->where('receiver_id', $userId);
-        })->orWhere(function ($q) use ($userId) {
-            $q->where('sender_id', $userId)
-                ->where('receiver_id', auth()->id());
-        })->orderBy('created_at', 'asc')->get();
-
-        return view('messages.chat', compact('messages', 'userId'));
-    }
-
-    public function adminInbox()
-    {
-        // get all users who sent or received messages
-        $userIds = Message::where('sender_id', auth()->id())
-            ->pluck('receiver_id')
-            ->merge(
-                Message::where('receiver_id', auth()->id())->pluck('sender_id')
-            )
-            ->unique();
-
-        $users = User::whereIn('id', $userIds)->get();
-
-        return view('admin.inbox', compact('users'));
-    }
-
-    // ajax
-    public function fetch($userId)
-    {
-        $messages = Message::where(function ($q) use ($userId) {
-            $q->where('sender_id', auth()->id())
-                ->where('receiver_id', $userId);
-        })->orWhere(function ($q) use ($userId) {
-            $q->where('sender_id', $userId)
-                ->where('receiver_id', auth()->id());
-        })->orderBy('created_at', 'asc')->get();
-
-        return response()->json($messages);
     }
 }

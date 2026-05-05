@@ -1,20 +1,10 @@
-<nav x-data="{ open: false }" class="bg-dark border-b border-gray-100">
+<nav id="navigation" x-data="{ open: false }" class="bg-dark border-b border-gray-100 fixed-top" style="margin-left: 250px;">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between h-16">
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-
-                    {{-- @if(Auth::check() && Auth::user()->usertype == 'admin')
-                    <a href="{{ route('home') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                    @else
-                    <a href="{{ route('home') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
-                    </a>
-                    @endif --}}
 
                     @if(Auth::check() && Auth::user()->usertype == 'admin')
                         <!-- Sidebar Toggle Button -->

@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="{{asset('homestyle.css')}}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link rel="shortcut icon" href="front_end/images/favicon.png" type="image/x-icon">
+  {{-- custom contact css --}}
+  <link rel="stylesheet" href="about-us.css">
   <!-- Scripts -->
   @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -22,8 +24,8 @@
         <a href="/" class="logo">Digital<span>Library</span></a>
         <div class="nav-links">
           <a href="{{route('home')}}" class="active">Home</a>
-          <a href="">About</a>
-          <a href="">Contact</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
           @if (Route::has('login'))
             @auth
               <a href="{{route('dashboard')}}"
@@ -88,8 +90,8 @@
             <img src="{{ $book->cover_image ? asset('storage/' . $book->cover_image) : 'public/img/default-book.png' }}">
           </div>
 
-          <div class="post-content" style="">
-            <h3 class="book-title">{{ $book->title }}</h3>
+          <div class="post-content" >
+            <h3 class="book-title">{{ $book->title ?? "" }}</h3>
             <p class="book-author">Author: {{ $book->author }}</p>
             <p class="book-category">
               Category: {{ $book->category->name ?? 'Uncategorized' }}
@@ -124,6 +126,84 @@
     </div>
   </div>
 
+  <!-- About Section -->
+  <section id="about" class="about-section">
+    <div class="container">
+      <h2 class="section-title">About Us</h2>
+      <div class="about-content">
+        <div class="about-text">
+          <h2>{{ $about->title ?? "" }}</h2>
+
+          <p>{{ $about->description1 ?? "" }}</p>
+
+          <p id="moreText" style="display: none;">
+            {{ $about->description2 ?? "" }}
+          </p>
+
+          <button id="toggleBtn" class="btn-read p-2">
+            Learn More
+          </button>
+        </div>
+
+        <div class="about-image">
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Contact Section -->
+  <section id="contact" class="contact-section">
+    <div class="container">
+
+      <h2 class="section-title">{{ $contact->title ?? 'Contact Us' }}</h2>
+
+      <!-- SUCCESS MESSAGE -->
+      @if(session('success'))
+        <div class="alert alert-success mt-3">
+          <i class="fa-solid fa-circle-check me-1"></i>
+          {{ session('success') }}
+        </div>
+      @endif
+
+      <!-- ERROR MESSAGE -->
+      @if($errors->any())
+        <div class="alert alert-danger mt-3">
+          <ul class="mb-0">
+            @foreach($errors->all() as $error)
+              <li>{{ $error }}</li>
+            @endforeach
+          </ul>
+        </div>
+      @endif
+
+      <div class="contact-wrapper">
+
+        <!-- INFO -->
+        <div class="contact-info">
+          <h3>{{ $contact->heading ?? '' }}</h3>
+
+          <p>{{ $contact->description ?? '' }}</p>
+
+          <p><strong>Email:</strong> {{ $contact->email ?? '' }}</p>
+          <p><strong>Phone:</strong> {{ $contact->phone ?? '' }}</p>
+        </div>
+
+        <!-- FORM -->
+        <form class="contact-form" action="{{ route('contact.send') }}" method="POST">
+          @csrf
+
+          <input type="text" name="name" placeholder="Your Name" required>
+          <input type="email" name="email" placeholder="Your Email" required>
+          <textarea name="message" rows="5" placeholder="Your Message" required></textarea>
+
+          <button type="submit">Send Message</button>
+        </form>
+
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer>
     <div class="container">
@@ -143,20 +223,27 @@
           <h3>Quick Links</h3>
           <ul class="footer-links">
             <li><a href="/">Home</a></li>
-            <li><a href="/blog">Blog</a></li>
-            <li><a href="/about">About Us</a></li>
-            <li><a href="/contact">Contact</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#contact">Contact</a></li>
             <li><a href="/privacy">Privacy Policy</a></li>
           </ul>
         </div>
         <div class="footer-column">
           <h3>Categories</h3>
-          <ul class="footer-links">
-            @foreach ($categories as $category)
-              <li><a href="{{ route('category.show', $category->id) }}">{{ $category->name }}</a></li>
-            @endforeach
 
+          <ul class="footer-links">
+            @foreach ($categories as $index => $category)
+              <li class="category-item {{ $index >= 4 ? 'd-none extra-category' : '' }}">
+                <a href="{{ route('category.show', $category->id) }}">
+                  {{ $category->name }}
+                </a>
+              </li>
+            @endforeach
           </ul>
+
+          @if(count($categories) > 4)
+            <button id="toggleCategories" class="btn btn btn-sm ">More</button>
+          @endif
         </div>
       </div>
       <div class="copyright">
@@ -164,6 +251,33 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    const btn = document.getElementById('toggleBtn');
+    const moreText = document.getElementById('moreText');
+
+    btn.addEventListener('click', function () {
+      if (moreText.style.display === 'none') {
+        moreText.style.display = 'block';
+        btn.innerText = 'Show Less';
+      } else {
+        moreText.style.display = 'none';
+        btn.innerText = 'Learn More';
+      }
+    });
+
+ 
+    document.getElementById('toggleCategories')?.addEventListener('click', function () {
+      let hiddenItems = document.querySelectorAll('.extra-category');
+      hiddenItems.forEach(item => {
+        item.classList.toggle('d-none');
+      });
+
+      // Change button text
+      this.textContent = this.textContent === 'More' ? 'Less' : 'More';
+    });
+  </script>
+
 </body>
 
 </html>

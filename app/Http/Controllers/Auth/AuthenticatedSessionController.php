@@ -17,6 +17,7 @@ class AuthenticatedSessionController extends Controller
     public function create(): View
     {
         return view('auth.login');
+
     }
 
     /**
@@ -27,6 +28,14 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+
+        $user = auth()->user();
+
+        // ✅ THIS is your main requirement
+       
+        if ($user->status === 'inactive') {
+            return redirect()->route('contact.page');
+        }
 
         return redirect()->intended(route('home', absolute: false));
     }

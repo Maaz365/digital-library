@@ -46,12 +46,14 @@
                 <strong>Author:</strong> {{ $book->author }}
               </p>
             </div>
-
+            
             <div class="col-md-6">
               <p class="mb-2">
-                <strong>Category:</strong> {{ $book->category->name }}
+                <strong>Co_Author:</strong> {{ $book->co_author }}
               </p>
             </div>
+
+            
           </div>
           <div class="row">
             <div class="col-md-6">
@@ -59,7 +61,13 @@
                 <strong>ISBN:</strong> {{ $book->isbn }}
               </p>
             </div>
-
+            <div class="col-md-6">
+              <p class="mb-2">
+                <strong>Category:</strong> {{ $book->category->name }}
+              </p>
+            </div>
+          </div>
+          <div class="row">
             <div class="col-md-6">
               <p class="mb-2">
                 <strong>Edition:</strong> {{ $book->edition }}

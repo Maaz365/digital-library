@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AboutSection;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Contact;
+use App\Models\ContactSetting;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -54,18 +57,15 @@ class HomeController extends Controller
     public function showDataInHome()
     {
         $categories = Category::all();
-        $books = Book::where('status','approved')->latest()->get();
-        return view('home', compact('categories', 'books',));
+        $books = Book::where('status', 'approved')->latest()->get();
+        $about = AboutSection::first();
+        $contact = ContactSetting::first();
+        return view('home', compact('categories', 'books', 'about', 'contact'));
     }
 
     public function search(Request $request)
     {
         $q = $request->input('query');
-
-        // $books = Book::with('user')
-        //     ->where('title', 'like', "%$q%")
-        //     ->orWhere('author', 'like', "%$q%")
-        //     ->get();
 
         $books = Book::with('user', 'category')
             ->where('title', 'like', "%$q%")
@@ -76,8 +76,9 @@ class HomeController extends Controller
             ->get();
 
         $categories = Category::all();
+        $about = AboutSection::first();
 
-        return view('home', compact('books', 'q', 'categories'));
+        return view('home', compact('books', 'q', 'categories', 'about'));
     }
 
     public function show(Book $book)
@@ -98,7 +99,8 @@ class HomeController extends Controller
         $books = Book::with('user', 'category')
             ->where('category_id', $id)
             ->get();
+        $about = AboutSection::first();
 
-        return view('home', compact('books', 'categories'));
+        return view('home', compact('books', 'categories', 'about'));
     }
 }
