@@ -1,14 +1,15 @@
-<div id="sidebar" class="bg-dark text-white p-3 vh-100 sidebar" style="width:250px;">
+<div id="sidebar" class="bg-dark text-white p-3 vh-100 sidebar position-fixed"
+  style="width:250px; top:0; left:0; height:100vh; z-index:1000;">
   <div class="d-flex align-items-center justify-content-center">
-    <a href="{{ route('home') }}">
-      <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+    <a style="text-decoration: none; display: flex;" href="{{ route('home') }}">
+      <img src="{{ asset('img/maaz-logo-sm.jpg') }}" alt="" style="width: 40px">
+      <h4 class="text-center mt-2 ms-1" style="color: #4f46e5">Digital<span style="color:#e1648c;">Library</span>
+      </h4>
     </a>
-    <h4 class="text-center mt-2 ms-1" style="color: #4f46e5">Digital<span style="color:#e1648c;">Library</span>
-    </h4>
+
 
   </div>
   <hr />
-
   <ul class="nav flex-column">
 
     <li class="nav-item mb-2">
@@ -91,6 +92,31 @@
         </ul>
       </div>
     </li>
+    
+    <!-- Language -->
+    <li class="nav-item mt-2">
+      <a class="nav-link text-white" data-bs-toggle="collapse" href="#languageMenu">
+        <i class="fa-solid fa-earth-asia me-2"></i> <span class="menu-text">Languages</span>
+      </a>
+
+      <div class="collapse" id="languageMenu">
+        <ul class="nav flex-column ms-3">
+
+          <li class="nav-item">
+            <a href="{{ route('languages.add') }}" class="nav-link text-white">
+              Add Language
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="{{ route('languages.all') }}" class="nav-link text-white">
+              All Languages
+            </a>
+          </li>
+
+        </ul>
+      </div>
+    </li>
 
     <!-- Users -->
     <li class="nav-item mt-2">
@@ -99,17 +125,36 @@
       </a>
     </li>
 
-    <!-- Users -->
+    <!-- messages -->
     <li class="nav-item mt-2">
-      <a href="{{ route('admin.inbox') }}" class="nav-link text-white">
-        <i class="fa-solid fa-message me-2"></i> <span class="menu-text">Messages</span>
+      <a href="{{ route('admin.contact.messages') }}" class="nav-link text-white">
+        <i class="fas fa-message me-2"></i> <span class="menu-text">Messages</span>
       </a>
     </li>
 
+    <!-- Settings -->
     <li class="nav-item mt-2">
-      <a href="" class="nav-link text-white">
-        <i class="fa-solid fa-gear me-2"></i> <span class="menu-text">Settings</span>
+      <a class="nav-link text-white" data-bs-toggle="collapse" href="#settingMenu">
+        <i class="fas fa-gear me-2"></i> <span class="menu-text">Settings</span>
       </a>
+
+      <div class="collapse" id="settingMenu">
+        <ul class="nav flex-column ms-3">
+
+          <li class="nav-item">
+            <a href="{{ route('admin.about.edit') }}" class="nav-link text-white">
+              Edit About
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="{{ route('admin.contact.edit') }}" class="nav-link text-white">
+              Edit Contact
+            </a>
+          </li>
+
+        </ul>
+      </div>
     </li>
 
   </ul>

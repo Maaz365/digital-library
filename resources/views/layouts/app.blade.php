@@ -20,6 +20,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    {{-- bootstrap icons link --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 </head>
 
@@ -36,7 +38,7 @@
                 @include('users.sidebar')
             @endif
 
-            <div class="flex-grow-1">
+            <div class="flex-grow-1" style="margin-left:250px; margin-top:70px;">
                 @include('layouts.navigation')
                 <!-- Page Heading -->
                 @isset($header)
@@ -65,17 +67,41 @@
     <footer class="bg-dark text-white text-center py-3 mt-auto">
         <p class="mb-0">© 2026 All rights reserved with ❤️.</p>
     </footer>
-    <script>
-        document.getElementById("toggleSidebar").addEventListener("click", function () {
-            let sidebar = document.getElementById("sidebar");
-            let icon = document.getElementById("toggleIcon");
 
-            sidebar.classList.toggle("collapsed");
-            icon.classList.toggle("fa-angles-left");
-            icon.classList.toggle("fa-angles-right");
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            let toggleBtn = document.getElementById("toggleSidebar");
+
+            if (!toggleBtn) return;
+
+            toggleBtn.addEventListener("click", function () {
+
+                let sidebar = document.getElementById("sidebar");
+                let icon = document.getElementById("toggleIcon");
+                let content = document.querySelector(".flex-grow-1");
+                let nav = document.getElementById("navigation");
+
+                sidebar.classList.toggle("collapsed");
+
+                if (sidebar.classList.contains("collapsed")) {
+                    sidebar.style.width = "80px";
+                    content.style.marginLeft = "80px";
+                    nav.style.marginLeft = "80px";
+                } else {
+                    sidebar.style.width = "250px";
+                    content.style.marginLeft = "250px";
+                    nav.style.marginLeft = "250px";
+                }
+
+                icon.classList.toggle("fa-angles-left");
+                icon.classList.toggle("fa-angles-right");
+            });
+
         });
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    
 </body>
 
 </html>

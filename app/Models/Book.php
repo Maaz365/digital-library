@@ -27,4 +27,14 @@ class Book extends Model
     {
         return $this->hasMany(Download::class);
     }
+
+    public function coAuthors()
+    {
+        return $this->hasMany(CoAuthor::class);
+    }
+
+    public function language()
+    {
+        return $this->belongsTo(Language::class);
+    }
 }

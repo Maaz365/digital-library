@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Language;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -17,7 +18,7 @@ class UserController extends Controller
         $myBooks = Book::with('category')
             ->where('user_id', auth()->id())
             ->latest()
-            ->paginate(10); // pagination optional
+            ->paginate(5); // pagination optional
 
         return view('books.my_books', compact('myBooks'));
     }
@@ -26,16 +27,15 @@ class UserController extends Controller
     {
         $q = $request->input('query');
 
-        // $books = Book::with('user')
-        //     ->where('title', 'like', "%$q%")
-        //     ->orWhere('author', 'like', "%$q%")
-        //     ->get();
-
         $books = Book::with('user', 'category')
-            ->where('title', 'like', "%$q%")
-            ->orWhere('author', 'like', "%$q%")
-            ->orWhereHas('category', function ($query) use ($q) {
-                $query->where('name', 'like', "%$q%");
+            ->where('status', 'approved')->latest()
+
+            ->where(function ($query) use ($q) {
+                $query->where('title', 'like', "%$q%")
+                    ->orWhere('author', 'like', "%$q%")
+                    ->orWhereHas('category', function ($q2) use ($q) {
+                        $q2->where('name', 'like', "%$q%");
+                    });
             })
             ->get();
 
@@ -46,22 +46,19 @@ class UserController extends Controller
 
     public function addBook()
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive.');
-        }
         $categories = Category::all();
-        return view('books.add_book', compact('categories'));
+        $languages = Language::all();
+        return view('books.add_book', compact('categories', 'languages'));
     }
 
     public function createBook(Request $request)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You can NOT perform this action.');
-        }
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
+            'co_authors.*' => 'nullable|string|max:255',
             'category_id' => 'required',
+            'language_id' => 'nullable|exists:languages,id',
             'new_category' => 'nullable|string|max:255',
             'description' => 'nullable|string',
             'cover_image' => 'nullable|image|max:2048',
@@ -90,12 +87,25 @@ class UserController extends Controller
             $validated['category_id'] = $request->category_id;
         }
 
-        // ❗ REMOVE THIS (IMPORTANT)
         unset($validated['new_category']);
 
-        // Prevent duplicate title + author
+        // 🔍 CHECK: REJECTED BOOK FIRST
+        $rejectedBook = Book::whereRaw('LOWER(title) = ?', [strtolower($request->title)])
+            ->where('author', $request->author)
+            ->where('edition', $request->edition)
+            ->where('status', 'rejected')
+            ->first();
+
+        if ($rejectedBook) {
+            return back()->withErrors([
+                'title' => 'This book was previously rejected and cannot be uploaded again.'
+            ])->withInput();
+        }
+
+        // Prevent duplicate title + author + edition
         $existingBook = Book::where('title', $request->title)
             ->where('author', $request->author)
+            ->where('edition', $request->edition)
             ->first();
 
         if ($existingBook) {
@@ -105,6 +115,7 @@ class UserController extends Controller
         }
 
         $validated['user_id'] = Auth::id();
+        $validated['status'] = 'pending';
 
         // Store cover image in storage/app/public
         if ($request->hasFile('cover_image')) {
@@ -116,7 +127,22 @@ class UserController extends Controller
             $validated['pdf_file'] = $request->file('pdf_file')->store('books/pdfs', 'public');
         }
 
-        Book::create($validated);
+        unset($validated['co_authors']);
+        $book = Book::create($validated);
+
+        // SAVE CO AUTHORS
+        if ($request->has('co_authors')) {
+
+            foreach ($request->co_authors as $coAuthor) {
+
+                if (!empty($coAuthor)) {
+
+                    $book->coAuthors()->create([
+                        'name' => $coAuthor
+                    ]);
+                }
+            }
+        }
 
         return redirect()->route('addbook')->with('status', 'Book added successfully!');
     }
@@ -134,23 +160,18 @@ class UserController extends Controller
 
     public function editBook(Book $book)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You cannot perform this action.');
-        }
         // Ensure the user can only edit their own books
         if ($book->user_id !== auth()->id()) {
             abort(403, 'Unauthorized');
         }
 
         $categories = Category::all();
-        return view('books.edit_book', compact('book', 'categories'));
+        $languages = Language::all();
+        return view('books.edit_book', compact('book', 'categories', 'languages'));
     }
 
     public function updateBook(Request $request, Book $book)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You cannot perform this action.');
-        }
         // Ensure the user can only update their own books
         if ($book->user_id !== auth()->id()) {
             abort(403, 'Unauthorized');
@@ -159,7 +180,9 @@ class UserController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
+            'co_authors.*' => 'nullable|string|max:255',
             'category_id' => 'required|exists:categories,id',
+            'language_id' => 'nullable|exists:languages,id',
             'description' => 'nullable|string',
             'cover_image' => 'nullable|image|max:2048',
             'pdf_file' => 'nullable|mimes:pdf|max:10240',
@@ -176,16 +199,30 @@ class UserController extends Controller
             $validated['pdf_file'] = $request->file('pdf_file')->store('books/pdfs', 'public');
         }
 
+        unset($validated['co_authors']);
         $book->update($validated);
+        // DELETE OLD CO AUTHORS
+        $book->coAuthors()->delete();
+
+        // SAVE NEW CO AUTHORS
+        if ($request->has('co_authors')) {
+
+            foreach ($request->co_authors as $coAuthor) {
+
+                if (!empty($coAuthor)) {
+
+                    $book->coAuthors()->create([
+                        'name' => $coAuthor
+                    ]);
+                }
+            }
+        }
 
         return redirect()->route('my.books')->with('status', 'Book updated successfully!');
     }
 
     public function destroyBook(Book $book)
     {
-        if (!auth()->user()->isActive()) {
-            abort(403, 'Your account is inactive. You cannot perform this action.');
-        }
         // Ensure the user can only delete their own book
         if ($book->user_id !== auth()->id()) {
             abort(403, 'Unauthorized');

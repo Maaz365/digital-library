@@ -57,23 +57,26 @@
                                                 <img style="width:70px; height:80px; object-fit: cover;"
                                                     src="{{ asset('storage/' . $book->cover_image) }}" alt="Book Image">
                                             </td>
+
+
                                             <td class="d-flex align-items-center justify-content-center"
                                                 style="height: 100px">
                                                 <a href="{{ route('books.showbook', $book->id) }}"
-                                                    class="btn btn-sm btn-primary mt-2 text-white me-1"><i
-                                                        class="fa-solid fa-tv"></i></a>
+                                                    class="btn btn-sm btn-outline-primary mt-2 me-1"><i
+                                                        class="fa-solid fa-eye"></i></a>
                                                 <a href="{{ route('books.edit', $book->id) }}"
-                                                    class="btn btn-sm btn-warning mt-2 text-white me-1"><i
+                                                    class="btn btn-sm btn-outline-warning mt-2 me-1"><i
                                                         class="fa-solid fa-pen-to-square"></i></a>
                                                 <form action="{{ route('books.destroy', $book) }}" method="POST"
                                                     class="d-inline">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger mt-2"
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger mt-2"
                                                         onclick="return confirm('Are you sure?')"><i
                                                             class="fa-solid fa-trash-can"></i></button>
                                                 </form>
                                             </td>
+            
                                         </tr>
                                     @empty
                                         <tr>
@@ -86,9 +89,9 @@
                             </table>
                         </div>
 
-                        <div class="p-3">
-                            {{ $myBooks->links() }} <!-- Pagination links -->
-                        </div>
+                    </div>
+                    <div class="mt-4">
+                        {{ $myBooks->links() }} <!-- Pagination links -->
                     </div>
 
 

@@ -50,7 +50,12 @@
 
             <div class="col-md-6">
               <p class="mb-2">
-                <strong>Category:</strong> {{ $book->category->name }}
+                <strong>Co_Authors:</strong>
+                @foreach($book->coAuthors as $coAuthor)
+                  <span class="badge bg-secondary">
+                    {{ $coAuthor->name }}
+                  </span>
+                @endforeach
               </p>
             </div>
           </div>
@@ -60,7 +65,18 @@
                 <strong>ISBN:</strong> {{ $book->isbn }}
               </p>
             </div>
-
+            <div class="col-md-6">
+              <p class="mb-2">
+                <strong>Category:</strong> {{ $book->category->name }}
+              </p>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <p class="mb-2">
+                <strong>Language:</strong> {{ $book->language->name ?? 'N/A' }}
+              </p>
+            </div>
             <div class="col-md-6">
               <p class="mb-2">
                 <strong>Edition:</strong> {{ $book->edition }}
@@ -85,6 +101,10 @@
               <a href="{{ route('favorite.book', $book->id) }}" class="btn btn-warning mt-3 text-white">
                 <i class="fas fa-heart {{ $isFavorite ? 'text-light' : 'text-danger' }}"></i>
                 {{ $isFavorite ? 'Remove from Favorite' : 'Add to Favorite' }}
+              </a>
+
+              <a href="{{ asset('storage/' . $book->pdf_file) }}" target="_blank" class="btn btn-info mt-3 text-white">
+                <i class="fa-solid fa-book-open"></i> Read Book
               </a>
             </div>
           @endauth

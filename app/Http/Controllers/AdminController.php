@@ -2,32 +2,32 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AboutSection;
 use App\Models\Book;
 use App\Models\Category;
+use App\Models\Contact;
+use App\Models\ContactSetting;
 use App\Models\Download;
+use App\Models\Language;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Notification;
+use App\Notifications\UserActivatedNotification;
 
 class AdminController extends Controller
 {
   public function addcategory()
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
     return view('admin.add_category');
   }
 
   public function createcategory(Request $request)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive.');
-    }
+    $request->validate([
+      'name' => "required",
+    ]);
 
     $category = new Category();
     $category->name = $request->name;
@@ -38,9 +38,6 @@ class AdminController extends Controller
 
   public function editCategory(Category $cat)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
     return view('admin.edit_category', ['category' => $cat]);
   }
   // End Method
@@ -63,9 +60,6 @@ class AdminController extends Controller
 
   public function destroyCategory($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
     $category = Category::findOrFail($id);
     $category->delete();
     return back()->with('status', 'Category deleted successfully!');
@@ -77,19 +71,18 @@ class AdminController extends Controller
       abort(403, 'Your account is inactive. You cannot perform this action');
     }
     $categories = Category::all();
-    return view('admin.add_book', compact('categories'));
+    $languages = Language::all();
+    return view('admin.add_book', compact('categories', 'languages'));
   }
 
   public function createBook(Request $request)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-
     $validated = $request->validate([
       'title' => 'required|string|max:255',
       'author' => 'required|string|max:255',
+      'co_authors.*' => 'nullable|string|max:255',
       'category_id' => 'required',
+      'language_id' => 'nullable|exists:languages,id',
       'new_category' => 'nullable|string|max:255',
       'description' => 'nullable|string',
       'cover_image' => 'nullable|image|max:2048',
@@ -97,6 +90,7 @@ class AdminController extends Controller
       'published_at' => 'nullable|date',
       'isbn' => 'nullable|string|max:30|unique:books,isbn',
       'edition' => 'nullable|string|max:30',
+      'status' => 'nullable|string|max:20',
     ], [
       'isbn.unique' => 'This book already exists in the library (duplicate ISBN).'
     ]);
@@ -160,11 +154,23 @@ class AdminController extends Controller
         ->store('books/pdfs', 'public');
     }
 
-    // ✅ SAVE
-    Book::create($validated);
+    unset($validated['co_authors']);
+    $book = Book::create($validated);
 
-    return redirect()->route('admin.addbook')
-      ->with('status', 'Book Added Successfully!');
+    // SAVE CO AUTHORS
+    if ($request->has('co_authors')) {
+
+      foreach ($request->co_authors as $coAuthor) {
+
+        if (!empty($coAuthor)) {
+
+          $book->coAuthors()->create([
+            'name' => $coAuthor
+          ]);
+        }
+      }
+    }
+    return redirect()->route('admin.addbook')->with('status', 'Book Added Successfully!');
   }
 
   public function showBook(Book $book)
@@ -175,27 +181,24 @@ class AdminController extends Controller
 
   public function editBook($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
     $book = Book::findOrFail($id);
 
     $categories = Category::all();
-    return view('admin.edit_book', compact('book', 'categories'));
+    $languages = Language::all();
+    return view('admin.edit_book', compact('book', 'categories', 'languages'));
   }
   // End Method
 
   public function updateBook(Request $request, $id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
     $book = Book::findOrFail($id);
 
     $validated = $request->validate([
       'title' => 'required|string|max:255',
       'author' => 'required|string|max:255',
+      'co_authors.*' => 'nullable|string|max:255',
       'category_id' => 'required|exists:categories,id',
+      'language_id' => 'nullable|exists:languages,id',
       'description' => 'nullable|string',
       'cover_image' => 'nullable|image|max:2048',
       'pdf_file' => 'nullable|mimes:pdf|max:10240',
@@ -212,7 +215,24 @@ class AdminController extends Controller
       $validated['pdf_file'] = $request->file('pdf_file')->store('books/pdfs', 'public');
     }
 
+    unset($validated['co_authors']);
     $book->update($validated);
+    // DELETE OLD CO AUTHORS
+    $book->coAuthors()->delete();
+
+    // SAVE NEW CO AUTHORS
+    if ($request->has('co_authors')) {
+
+      foreach ($request->co_authors as $coAuthor) {
+
+        if (!empty($coAuthor)) {
+
+          $book->coAuthors()->create([
+            'name' => $coAuthor
+          ]);
+        }
+      }
+    }
 
     return redirect()->route('admin.allbooks')->with('status', 'Book updated successfully!');
   }
@@ -220,9 +240,6 @@ class AdminController extends Controller
 
   public function destroyBook($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
     $book = Book::findOrFail($id);
 
     // Delete cover image if exists
@@ -243,7 +260,7 @@ class AdminController extends Controller
 
   public function allBooks()
   {
-    $book = Book::all();
+    $book = Book::paginate(10);
     $category = Category::all();
     return view('admin.allbooks', compact('book', 'category'));
   }
@@ -289,17 +306,13 @@ class AdminController extends Controller
 
   public function pendingBooks()
   {
-    $books = Book::where('status', 'pending')->get();
+    $books = Book::where('status', 'pending')->paginate(10);
     return view('admin.pending_books', compact('books'));
   }
   // End Method
 
   public function approveBook($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-
     $book = Book::find($id);
     $book->status = 'approved';
     $book->save();
@@ -310,10 +323,6 @@ class AdminController extends Controller
 
   public function rejectBook($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-
     $book = Book::findOrFail($id); // safer
 
     $book->status = 'rejected';
@@ -340,13 +349,17 @@ class AdminController extends Controller
   // Toggle ENUM status
   public function toggleStatus($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-
     $user = User::findOrFail($id);
+
+    $previousStatus = $user->status;
+
     $user->status = $user->status === 'active' ? 'inactive' : 'active';
     $user->save();
+
+    // Send notification only when reactivated
+    if ($previousStatus === 'inactive' && $user->status === 'active') {
+      Notification::send($user, new UserActivatedNotification());
+    }
 
     return back()->with('status', 'User status updated');
   }
@@ -354,10 +367,6 @@ class AdminController extends Controller
   // Update role
   public function updateRole(Request $request, $id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-
     $request->validate([
       'role' => 'required|in:user,admin'
     ]);
@@ -372,10 +381,6 @@ class AdminController extends Controller
   // Delete user
   public function destroyUser($id)
   {
-    if (!auth()->user()->isActive()) {
-      abort(403, 'Your account is inactive. You cannot perform this action');
-    }
-
     $user = User::findOrFail($id);
 
     if ($user->id == auth()->id()) {
@@ -384,5 +389,81 @@ class AdminController extends Controller
 
     $user->delete();
     return back()->with('status', 'User deleted successfully');
+  }
+
+  // about section
+  public function editAbout()
+  {
+    $about = AboutSection::first();
+    return view('admin.edit_about', compact('about'));
+  }
+  // End Method
+
+  public function updateAbout(Request $request)
+  {
+    $about = AboutSection::firstOrNew(['id' => 1]);
+
+    $request->validate([
+      'title' => 'required',
+      'description1' => 'required',
+      'description2' => 'nullable',
+      'image' => 'nullable|image'
+    ]);
+
+    $about->title = $request->title;
+    $about->description1 = $request->description1;
+    $about->description2 = $request->description2;
+
+    if ($request->hasFile('image')) {
+
+      // delete old image
+      if ($about->image && \Storage::disk('public')->exists($about->image)) {
+        \Storage::disk('public')->delete($about->image);
+      }
+
+      // upload new image
+      $about->image = $request->file('image')->store('about', 'public');
+    }
+
+    $about->save();
+
+    return back()->with('success', 'About section updated successfully');
+  }
+  // End Method
+
+  public function editContact()
+  {
+    $contact = ContactSetting::firstOrNew(['id' => 1]);
+
+    return view('admin.edit_contact', compact('contact'));
+  }
+
+  public function updateContact(Request $request)
+  {
+    $contact = ContactSetting::firstOrNew(['id' => 1]);
+
+    $request->validate([
+      'title' => 'required',
+      'heading' => 'required',
+      'description' => 'nullable',
+      'email' => 'nullable|email',
+      'phone' => 'nullable'
+    ]);
+
+    $contact->title = $request->title;
+    $contact->heading = $request->heading;
+    $contact->description = $request->description;
+    $contact->email = $request->email;
+    $contact->phone = $request->phone;
+
+    $contact->save();
+
+    return back()->with('success', 'Contact section updated!');
+  }
+
+  public function userMessages()
+  {
+    $messages = Contact::latest()->paginate(10);
+    return view('admin.contact_messages', compact('messages'));
   }
 }

@@ -1,10 +1,12 @@
-<div id="sidebar" class="bg-dark text-white p-3 vh-100 sidebar" style="width:250px;">
+<div id="sidebar" class="bg-dark text-white p-3 vh-100 sidebar position-fixed"
+  style="width:250px; top:0; left:0; height:100vh; z-index:1000;">
   <div class="d-flex align-items-center justify-content-center">
-    <a href="{{ route('home') }}">
-      <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+
+    <a style="text-decoration: none; display: flex;" href="{{ route('home') }}">
+      <img src="{{ asset('img/maaz-logo-sm.jpg') }}" alt="" style="width: 40px">
+      <h4 class="text-center mt-2 ms-1" style="color: #4f46e5">Digital<span style="color:#e1648c;">Library</span>
+      </h4>
     </a>
-    <h4 class="text-center mt-2 ms-1" style="color: #4f46e5">Digital<span style="color:#e1648c;">Library</span>
-    </h4>
 
   </div>
   <hr />
@@ -77,13 +79,6 @@
     <li class="nav-item mt-2">
       <a href="{{ route('my.downloads') }}" class="nav-link text-white">
         <i class="fa-solid fa-download me-2"></i> <span class="menu-text">My Downloads</span>
-      </a>
-    </li>
-
-    <!-- Settings -->
-    <li class="nav-item mt-2">
-      <a href="" class="nav-link text-white">
-        <i class="fa-solid fa-gear me-2"></i> <span class="menu-text">Settings</span>
       </a>
     </li>
 

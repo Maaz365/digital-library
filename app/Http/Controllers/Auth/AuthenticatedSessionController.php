@@ -28,6 +28,13 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = auth()->user();
+
+        // ✅ THIS is your main requirement
+        if ($user->status === 'inactive') {
+            return redirect('/contact');
+        }
+
         return redirect()->intended(route('home', absolute: false));
     }
 
